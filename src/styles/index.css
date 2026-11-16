@@ -1,0 +1,300 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@custom-variant dark (&:is(.dark *));
+/* Forced states for Hello styles: data-force="hover" / "focus" renders the state without a pointer (R2). */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-force~='hover'] {
+    @slot;
+  }
+}
+@custom-variant focus-visible {
+  &:focus-visible {
+    @slot;
+  }
+  &[data-force~='focus'] {
+    @slot;
+  }
+}
+@theme {
+  --color-*: initial;
+  --color-white: #ffffff;
+  --color-black: #000000;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  /* the five brand colours, exact */
+  --color-blue: #5289ad;
+  --color-silver: #acbcbf;
+  --color-navy: #243c4c;
+  --color-mint: #f4fcfb;
+  --color-slate: #698696;
+  /* mist: neutral ramp through mint → silver → slate → navy (OKLCH-interpolated; 50/400/600/900 are the brand hexes) */
+  --color-mist-50: #f4fcfb;
+  --color-mist-100: #ecf5f4;
+  --color-mist-200: #dee9e8;
+  --color-mist-300: #cad7d8;
+  --color-mist-400: #acbcbf;
+  --color-mist-500: #8aa1aa;
+  --color-mist-600: #698696;
+  --color-mist-700: #4c6778;
+  --color-mist-800: #375161;
+  --color-mist-900: #243c4c;
+  --color-mist-950: #152936;
+  /* blue: brand blue at 500, same hue (OKLCH h≈238), lightness steps */
+  --color-blue-50: #f0f8fe;
+  --color-blue-100: #def0fd;
+  --color-blue-200: #c2e1f7;
+  --color-blue-300: #9bc7e6;
+  --color-blue-400: #73a7ca;
+  --color-blue-500: #5289ad;
+  --color-blue-600: #3b7193;
+  --color-blue-700: #2e5c79;
+  --color-blue-800: #254961;
+  --color-blue-900: #1d394a;
+  --color-danger: #a43b38;
+  --color-danger-soft: #ffeeec;
+  --color-danger-line: #f6c3be;
+  --color-success: #2a7257;
+  --color-success-soft: #ecf5f0;
+  --color-success-line: #bcd9cb;
+  --color-warning: #85581b;
+  --color-warning-soft: #f8f1e9;
+  --color-warning-line: #e2cdb5;
+  --color-kind-pdf: #2e5c79;
+  --color-kind-pdf-soft: #def0fd;
+  --color-kind-markdown: #347158;
+  --color-kind-markdown-soft: #e3f5ec;
+  --color-kind-pptx: #7f5b30;
+  --color-kind-pptx-soft: #faeee1;
+  --color-kind-docx: #5f5d8c;
+  --color-kind-docx-soft: #eeeeff;
+  --color-kind-image: #805271;
+  --color-kind-image-soft: #fbebf5;
+  --color-kind-text: #4c6778;
+  --color-kind-text-soft: #ecf5f4;
+  --font-display: 'Fjalla One', 'Arial Narrow', sans-serif;
+  --font-sans: 'Cantarell', ui-sans-serif, system-ui, sans-serif;
+  --text-xs: 0.75rem; /* 12/16 meta, counts, pills, kbd, status bar */
+  --text-xs--line-height: 1rem;
+  --text-sm: 0.875rem; /* 14/20 UI default */
+  --text-sm--line-height: 1.25rem;
+  --text-base: 1rem; /* 16/24 reading text, ledes */
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem; /* 18/26 brand wordmark, palette input */
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem; /* 20/26 Fjalla: popover titles, empty-state titles, link banner */
+  --text-xl--line-height: 1.625rem;
+  --text-2xl: 1.5rem; /* 24/30 Fjalla: dialog titles, card titles, section headings, file name */
+  --text-2xl--line-height: 1.875rem;
+  --text-3xl: 1.875rem; /* 30/36 Fjalla: map title, concept name */
+  --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.25rem; /* 36/42 Fjalla: page h1 (Library, Folders, Lab, Hello styles) */
+  --text-4xl--line-height: 2.625rem;
+  --text-5xl: 3rem; /* 48/52 Fjalla: Home h1 only */
+  --text-5xl--line-height: 3.25rem;
+  --text-display: 4.5rem; /* 72/72 Fjalla: "Hello world" only */
+  --text-display--line-height: 1;
+  --shadow-xs: 0 1px 2px rgb(36 60 76 / 0.07);
+  --shadow-sm: 0 1px 2px rgb(36 60 76 / 0.06), 0 2px 6px rgb(36 60 76 / 0.07);
+  --shadow-md: 0 2px 4px rgb(36 60 76 / 0.06), 0 8px 24px rgb(36 60 76 / 0.12);
+  --shadow-lg: 0 4px 8px rgb(36 60 76 / 0.06), 0 16px 48px rgb(36 60 76 / 0.18);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --default-transition-duration: 120ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  --breakpoint-desk: 75rem; /* 1200 px: sidebar becomes a rail below; 1440 px */
+  --breakpoint-wide: 90rem;
+  --animate-shake: shake 280ms var(--ease-out);
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  /* Concept node (plan 60 §3): the selected halo settles in, link-mode "+" badges pop in staggered by
+     --badge-delay, a changed file count rolls up. Opacity and scale / translate only. */
+  --animate-halo-in: halo-in 200ms var(--ease-out) both;
+  --animate-badge-in: badge-in 160ms var(--ease-out) both;
+  --animate-count-in: count-in 160ms var(--ease-out) both;
+  /* Opacity-only arrivals, safe on elements that carry their own transform (virtual rows): tree children revealed by
+     opening a folder (120 ms) and content replacing its skeleton (180 ms). */
+  --animate-fade-in: tou-fade-in 120ms var(--ease-out) both;
+  --animate-content-in: tou-fade-in 180ms var(--ease-out) both;
+  @keyframes tou-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes halo-in {
+    from {
+      opacity: 0;
+      scale: 0.92;
+    }
+  }
+  @keyframes badge-in {
+    from {
+      opacity: 0;
+      scale: 0.6;
+    }
+  }
+  @keyframes count-in {
+    from {
+      opacity: 0;
+      translate: 0 4px;
+    }
+  }
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    20% {
+      transform: translateX(-6px);
+    }
+    40% {
+      transform: translateX(6px);
+    }
+    60% {
+      transform: translateX(-4px);
+    }
+    80% {
+      transform: translateX(4px);
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 150% 0;
+    }
+    to {
+      background-position: -50% 0;
+    }
+  }
+}
+@theme inline {
+  --font-heading: var(--font-display);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  /* semantic aliases used by our own code */
+  --color-canvas: var(--background);
+  --color-surface: var(--card);
+  --color-ink: var(--foreground);
+  --color-ink-muted: var(--muted-foreground);
+  --color-line: var(--border);
+  --color-focus: var(--ring);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+}
+:root {
+  --background: #f4fcfb;
+  --foreground: #243c4c;
+  --card: #ffffff;
+  --card-foreground: #243c4c;
+  --popover: #ffffff;
+  --popover-foreground: #243c4c;
+  --primary: #3b7193;
+  --primary-foreground: #ffffff;
+  --secondary: #ffffff;
+  --secondary-foreground: #243c4c;
+  --muted: #ecf5f4;
+  --muted-foreground: #4c6778;
+  --accent: #def0fd;
+  --accent-foreground: #243c4c;
+  --destructive: #a43b38;
+  --border: #dee9e8;
+  --input: #698696;
+  --ring: #3b7193;
+  --radius: 0.625rem;
+  --inverse: #243c4c;
+  --inverse-foreground: #f4fcfb;
+  --z-map-overlay: 10;
+  --z-sticky: 20;
+  --z-rail-overlay: 30;
+  --z-popover: 50;
+  --z-dialog: 60;
+  --z-toast: 70;
+  --z-tooltip: 80;
+  --z-lock: 90;
+  --sidebar-w: 264px;
+  --rail-w: 64px;
+  --topbar-h: 56px;
+  --statusbar-h: 28px;
+  --panel-w: 380px;
+}
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-synthesis: none;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-background text-sm text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-blue-200);
+    color: var(--color-navy);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+  @media (forced-colors: active) {
+    [data-concept-name] rect.node-body {
+      stroke: CanvasText;
+    }
+    :focus-visible {
+      outline-color: Highlight;
+    }
+  }
+}
+@utility paper-dots {
+  background-color: var(--background);
+  background-image: radial-gradient(circle, rgb(172 188 191 / 0.55) 1px, transparent 1.5px);
+  background-size: 20px 20px;
+}
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-mist-300) transparent;
+}

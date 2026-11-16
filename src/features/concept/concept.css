@@ -1,0 +1,45 @@
+/* src/features/concept/concept.css — the one motion the concept panel owns: a freshly linked file row opens its
+   space and settles in (plan 60 §3 "link made", step 4), its tint going from blue-100 to the row's own blue-50 over
+   1.2 s. Played once per link; skipped under reduced motion (the row and its "New" badge simply appear).
+   The clip (overflow + max-height) lives only inside the keyframes and the fill mode is `backwards`, so once the
+   animation ends the row is unclipped again: a permanent `overflow: hidden` would cut off the row's focus ring,
+   and focus moves to this row right after the link. */
+@keyframes tou-row-in {
+  from {
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  60% {
+    opacity: 1;
+    overflow: hidden;
+  }
+  to {
+    max-height: 3.5rem;
+    overflow: hidden;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes tou-row-settle {
+  from {
+    background-color: var(--color-blue-100);
+  }
+}
+
+.tou-row-in {
+  animation: tou-row-in 240ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.tou-row-in > [data-slot='file-row'] {
+  animation: tou-row-settle 1.2s ease-out backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tou-row-in,
+  .tou-row-in > [data-slot='file-row'] {
+    animation: none;
+  }
+}

@@ -1,0 +1,10 @@
+dist
+coverage
+playwright-report
+test-results
+sample-data
+package-lock.json
+public
+src/components/react-bits
+src/components/blocks
+.local

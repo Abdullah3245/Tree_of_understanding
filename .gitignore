@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+*.tsbuildinfo
+.vite/
+
+# Secrets and local environment (never commit license keys)
+.env
+.env.local
+.env.*.local
+
+# Generated test data (recreate with `npm run generate:samples` / `npm run generate:scale`)
+/sample-data/
+
+# Test and coverage output
+coverage/
+test-results/
+playwright-report/
+
+# Editor and OS files
+.DS_Store
+*.log
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Local agent/tooling state
+.claude/settings.local.json
+
+# Local working notes and reference material (not part of the app)
+/.local/
+
+# Licensed React Bits Pro source (plan D29): installed locally by the licence holder, never committed.
+# The README in that folder stays tracked; the wrappers fall back to Motion/CSS when these files are absent.
+src/components/react-bits/*.tsx

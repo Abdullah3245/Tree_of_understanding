@@ -1,0 +1,416 @@
+/* src/features/map/map.css — SVG states of the concept map, driven by data-* attributes (plan 30 §1). Plain CSS, not
+ * Tailwind: the selectors are state machines over attributes, and this file is unlayered so it wins over utilities.
+ * Colours are design tokens only. No filters and no will-change anywhere (measured: both cost frames, plan 30 §5). */
+
+.map-root {
+  --map-ease-out: var(--ease-out, cubic-bezier(0.22, 1, 0.36, 1));
+  --map-ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+  container-type: inline-size;
+}
+
+.map-stage {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: default;
+}
+.map-stage:has(.map-svg[data-gesture='pan']) {
+  cursor: grabbing;
+}
+
+.map-svg {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: map-fade-in 160ms var(--map-ease-out) both;
+}
+.map-svg text {
+  font-family: var(--font-sans);
+}
+/* D10: hit-testing switches off only while the camera moves. */
+.map-svg[data-gesture='pan'] .map-world,
+.map-svg[data-gesture='zoom'] .map-world {
+  pointer-events: none;
+}
+
+/* ── nodes ─────────────────────────────────────────────────────────── */
+.map-node,
+.map-bubble,
+.map-pill {
+  outline: none;
+}
+.map-node {
+  cursor: pointer;
+  transition: opacity 180ms var(--map-ease-out);
+}
+.map-node[data-dragging] {
+  cursor: grabbing;
+}
+.map-focus-ring {
+  fill: none;
+  stroke: var(--color-blue-600);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+.map-node:focus-visible .map-focus-ring,
+.map-bubble:focus-visible .map-focus-ring {
+  opacity: 1;
+}
+.map-node[data-state='default']:hover rect.node-body,
+.map-node[data-state='default']:focus-visible rect.node-body,
+.map-node[data-dragging] rect.node-body {
+  stroke: var(--color-blue-500);
+  stroke-width: 1.5px;
+}
+/* On the path to the root (R6): the accent outline. */
+.map-node[data-trail='true'] rect.node-body {
+  stroke: var(--color-blue-400);
+  stroke-width: 1.5px;
+}
+/* Connect drag: the concept under the rubber band. */
+.map-node[data-connect-target] rect.node-body {
+  fill: var(--color-blue-50);
+  stroke: var(--color-blue-600);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+/* Any file drag over the canvas: every concept shows it can take the file (plan 60 §6.2). */
+.map-svg[data-file-drag] .map-node:not([data-state='drop']) rect.node-body {
+  stroke: var(--color-blue-300);
+  stroke-dasharray: 4 3;
+}
+.map-node[data-state='target'],
+.map-node[data-state='linked'] {
+  cursor: pointer;
+}
+/* Link / connect mode: the target under the pointer or keyboard fills in and its "+" badge lifts (same language as the
+ * connect-drag target), so you can see which concept a click will choose. */
+.map-node[data-state='target']:hover rect.node-body,
+.map-node[data-state='target']:focus-visible rect.node-body {
+  fill: var(--color-blue-50);
+  stroke: var(--color-blue-600);
+  stroke-width: 2px;
+  stroke-dasharray: none;
+}
+.map-node[data-state='target'] [data-node-badge] > * {
+  transition: scale 120ms var(--map-ease-out);
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.map-node[data-state='target']:hover [data-node-badge] > *,
+.map-node[data-state='target']:focus-visible [data-node-badge] > * {
+  scale: 1.15;
+}
+.map-node[data-state='linked'] {
+  cursor: not-allowed;
+}
+
+.map-pulse {
+  fill: none;
+  stroke: var(--color-blue-300);
+  stroke-width: 3;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+
+/* The "+" knob on the right edge: drag it onto another concept to connect them. */
+.map-connector {
+  opacity: 0;
+  pointer-events: none;
+  cursor: crosshair;
+  transition: opacity 120ms var(--map-ease-out);
+}
+.map-node:hover .map-connector,
+.map-node:focus-visible .map-connector,
+.map-node[data-selected='true'] .map-connector {
+  opacity: 1;
+  pointer-events: auto;
+}
+.map-svg[data-gesture] .map-connector,
+.map-svg[data-lod='far'] .map-connector {
+  display: none;
+}
+.map-connector-hit {
+  fill: transparent;
+}
+.map-connector-knob {
+  fill: var(--color-white);
+  stroke: var(--color-blue-500);
+  stroke-width: 1.5;
+  transition:
+    fill 120ms,
+    stroke 120ms;
+}
+.map-connector-plus {
+  fill: none;
+  stroke: var(--color-blue-600);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+}
+.map-connector:hover .map-connector-knob {
+  fill: var(--color-blue-600);
+  stroke: var(--color-blue-600);
+}
+.map-connector:hover .map-connector-plus {
+  stroke: var(--color-white);
+}
+
+/* ── edges ─────────────────────────────────────────────────────────── */
+.map-edge {
+  transition: opacity 180ms var(--map-ease-out);
+}
+.map-edge[data-state='default'] {
+  transition-duration: 120ms;
+}
+.map-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: 12;
+  pointer-events: stroke;
+  cursor: pointer;
+}
+.map-edge-line {
+  fill: none;
+  stroke: var(--color-mist-500);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  pointer-events: none;
+  transition:
+    stroke 180ms var(--map-ease-out),
+    stroke-width 180ms var(--map-ease-out);
+}
+.map-edge[data-agg] .map-edge-line {
+  stroke-dasharray: 6 4;
+}
+.map-edge-head {
+  fill: var(--color-mist-600);
+  pointer-events: none;
+  transition: fill 180ms var(--map-ease-out);
+}
+.map-edge[data-hover] .map-edge-line,
+.map-edge:has(.map-edge-hit:hover) .map-edge-line {
+  stroke: var(--color-mist-700);
+}
+.map-edge[data-hover] .map-edge-head {
+  fill: var(--color-mist-700);
+}
+.map-edge[data-hover] .map-pill-body {
+  stroke: var(--color-mist-400);
+}
+.map-edge[data-state='trail'] .map-edge-line {
+  stroke: var(--color-blue-500);
+  stroke-width: 2;
+}
+.map-edge[data-state='trail'] .map-edge-head {
+  fill: var(--color-blue-500);
+}
+.map-edge[data-state='trail'] .map-pill-body {
+  stroke: var(--color-blue-300);
+}
+.map-edge[data-state='dim'] {
+  opacity: 0.16;
+}
+
+.map-svg {
+  --text-boost: 1;
+}
+.map-pill {
+  cursor: pointer;
+}
+/* Below 100 % the 12 px secondary text grows with --text-boost (useViewport) so it still reads at 12 px on screen. */
+.map-pill-inner {
+  scale: var(--text-boost);
+}
+.map-svg .node-meta {
+  font-size: calc(12px * var(--text-boost));
+}
+.map-pill-body {
+  fill: var(--color-white);
+  stroke: var(--color-mist-200);
+  stroke-width: 1;
+  transition: stroke 120ms;
+}
+.map-pill-text {
+  fill: var(--color-mist-700);
+  font-size: 12px;
+  pointer-events: none;
+}
+.map-pill-ring {
+  fill: none;
+  stroke: var(--color-blue-600);
+  stroke-width: 2;
+  opacity: 0;
+  pointer-events: none;
+}
+.map-pill:hover .map-pill-body {
+  stroke: var(--color-blue-400);
+}
+.map-pill:focus-visible .map-pill-ring {
+  opacity: 1;
+}
+
+/* ── cluster bubbles (R8) ──────────────────────────────────────────── */
+.map-bubble {
+  cursor: pointer;
+}
+.map-bubble-body {
+  transform-origin: 0 0;
+  scale: var(--text-boost);
+}
+.map-bubble-card {
+  fill: var(--color-white);
+  stroke: var(--color-mist-300);
+}
+.map-bubble-box {
+  fill: var(--color-blue-50);
+  stroke: var(--color-blue-400);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+  transition:
+    stroke 120ms,
+    fill 160ms;
+}
+.map-bubble:hover .map-bubble-box,
+.map-bubble:focus-visible .map-bubble-box {
+  stroke: var(--color-blue-500);
+  stroke-dasharray: none;
+}
+.map-bubble-title {
+  fill: var(--color-navy);
+  font-size: 15px;
+  font-weight: 700;
+}
+.map-bubble-sub {
+  fill: var(--color-mist-700);
+  font-size: 12px;
+}
+.map-bubble-disc {
+  fill: var(--color-blue-600);
+}
+.map-bubble-plus {
+  fill: none;
+  stroke: var(--color-white);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+/* A faded bubble loses its tint, never its contrast. */
+.map-bubble[data-state='dim'] .map-bubble-box {
+  fill: var(--color-mint);
+  stroke: var(--color-mist-300);
+}
+.map-bubble[data-state='dim'] .map-bubble-title,
+.map-bubble[data-state='dim'] .map-bubble-sub {
+  fill: var(--color-mist-700);
+}
+.map-bubble[data-state='dim'] .map-bubble-disc {
+  fill: var(--color-mist-500);
+}
+
+/* ── level of detail: below ~40 % the small text would be under 6 px ── */
+.map-svg[data-lod='far'] .map-pill,
+.map-svg[data-lod='far'] .node-meta {
+  display: none;
+}
+.map-svg[data-lod='far'] .node-title {
+  display: none;
+}
+
+/* ── overlay ───────────────────────────────────────────────────────── */
+.map-rubber {
+  fill: none;
+  stroke: var(--color-blue-500);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* ── motion (plan 30 §13) ──────────────────────────────────────────── */
+.map-node[data-enter='create'] .map-node-body {
+  animation: map-node-create 240ms var(--map-ease-spring) both;
+}
+.map-node[data-enter='expand'] .map-node-body {
+  animation: map-node-expand 300ms var(--map-ease-out) var(--enter-delay, 0ms) both;
+}
+.map-bubble[data-enter] .map-bubble-body {
+  animation: map-bubble-in 200ms var(--map-ease-out) both;
+}
+.map-edge[data-enter='draw'] .map-edge-line {
+  stroke-dasharray: 1;
+  animation: map-edge-draw 320ms var(--map-ease-out) both;
+}
+.map-edge[data-enter='draw'][data-agg] .map-edge-line {
+  stroke-dasharray: 6 4;
+  animation: none;
+}
+.map-edge[data-enter='draw'] .map-edge-head,
+.map-edge[data-enter='draw'] .map-pill {
+  animation: map-fade-in 140ms 220ms var(--map-ease-out) both;
+}
+/* Lines revealed by opening a cluster arrive once their concepts have flown out (plan 30 §13). */
+.map-edge[data-enter='fade'] {
+  animation: map-fade-in 200ms 160ms var(--map-ease-out) both;
+}
+
+@keyframes map-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes map-node-create {
+  from {
+    opacity: 0;
+    scale: 0.85;
+  }
+}
+@keyframes map-node-expand {
+  from {
+    opacity: 0;
+    translate: var(--fx, 0px) var(--fy, 0px);
+    scale: 0.6;
+  }
+}
+@keyframes map-bubble-in {
+  from {
+    opacity: 0;
+    scale: 0.9;
+  }
+}
+@keyframes map-edge-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-root *,
+  .map-root *::before,
+  .map-root *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .map-edge-line {
+    stroke: CanvasText;
+  }
+  .map-edge-head {
+    fill: CanvasText;
+  }
+  .map-focus-ring,
+  .map-pill-ring {
+    stroke: Highlight;
+  }
+}
