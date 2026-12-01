@@ -3,6 +3,7 @@
 import { useDeferredValue, useLayoutEffect, useMemo } from 'react'
 import type { Concept, FileEntry, FilePath } from '@/lib/model/types'
 import { getStats, record } from '@/lib/perf/metrics'
+import { isFileContentLocked } from '@/lib/privacy/demo'
 import { useAppStore } from '@/lib/store'
 import { useView } from '@/lib/store/hooks'
 import { conceptIndexFor } from '@/lib/search/conceptIndex'
@@ -157,11 +158,12 @@ export function useSuggestion(path: FilePath): {
   const maps = useAppStore((s) => s.index.maps)
   const units = useAppStore((s) => s.index.units)
   const file = useAppStore((s) => s.scan.byPath.get(path))
+  const locked = useAppStore((s) => isFileContentLocked(s, path)) // a locked file gets no suggestion
   return useMemo(() => {
     const result = searchService.suggestFor(path)
     if (result === null) return { status: 'none' as const, suggestion: null }
     if (result === 'pending') return { status: 'pending' as const, suggestion: null }
     return { status: 'ready' as const, suggestion: result }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [path, rev, concepts, edges, maps, units, file])
+  }, [path, rev, concepts, edges, maps, units, file, locked])
 }

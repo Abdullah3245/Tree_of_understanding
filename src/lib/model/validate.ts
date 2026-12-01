@@ -11,6 +11,7 @@ import {
   type ConceptEdge,
   type ConceptMap,
   type FileLink,
+  type FileLock,
   type FileRecord,
   type MapShare,
   type TouIndex,
@@ -37,7 +38,28 @@ export function normalizeLabel(label: unknown): string {
   return str(label, MAX_LABEL_LENGTH, DEFAULT_RELATION)
 }
 export function isRecordEmpty(rec: FileRecord): boolean {
-  return rec.links.length === 0 && !rec.starred && !rec.private && !rec.note
+  return rec.links.length === 0 && !rec.starred && !rec.private && !rec.note && !rec.lock
+}
+
+/** Largest PBKDF2 iteration count accepted from a .tou file (a hostile value would freeze the tab on unlock). */
+export const MAX_LOCK_ITERATIONS = 10_000_000
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/
+const base64Bytes = (v: unknown): number => {
+  if (typeof v !== 'string' || v.length % 4 !== 0 || !BASE64.test(v)) return -1
+  try {
+    return atob(v).length
+  } catch {
+    return -1
+  }
+}
+/** A file lock as stored in the .tou, or null when it is malformed (then the lock is dropped and reported). */
+export function sanitizeFileLock(v: unknown): FileLock | null {
+  if (!isObj(v) || v.v !== 1) return null
+  const iterations = v.iterations
+  if (typeof iterations !== 'number' || !Number.isInteger(iterations)) return null
+  if (iterations < 1 || iterations > MAX_LOCK_ITERATIONS) return null
+  if (base64Bytes(v.salt) < 8 || base64Bytes(v.hash) !== 32) return null
+  return { v: 1, salt: v.salt as string, hash: v.hash as string, iterations }
 }
 export function emptyIndex(workspaceName: string, now: Date = new Date()): TouIndex {
   const at = now.toISOString()
@@ -225,6 +247,11 @@ export function sanitizeIndex(doc: Raw, now: Date = new Date()): { index: TouInd
       if (r.starred === true) rec.starred = true
       if (r.private === true) rec.private = true
       if (r.note === true) rec.note = true
+      if (r.lock !== undefined && !rec.lock) {
+        const lock = sanitizeFileLock(r.lock)
+        if (lock) rec.lock = lock
+        else repairs.push(`dropped invalid lock of ${path}`)
+      }
       if (isRecordEmpty(rec)) continue
       files[path] = rec
     }
@@ -258,6 +285,7 @@ export function serializeIndex(index: TouIndex): string {
     if (r.starred) out.starred = true
     if (r.private) out.private = true
     if (r.note) out.note = true
+    if (r.lock) out.lock = { v: 1, salt: r.lock.salt, hash: r.lock.hash, iterations: r.lock.iterations }
     files[path] = out
   }
   const doc: TouIndex = {

@@ -59,6 +59,17 @@ const byScoreThenNewest = (a: FileHit, b: FileHit) =>
   b.entry.modified - a.entry.modified ||
   (a.entry.path < b.entry.path ? -1 : a.entry.path > b.entry.path ? 1 : 0)
 
+/** Files whose contents are password-locked right now: searchable by name, folder and concepts only (memoised per view). */
+const lockedCache = new WeakMap<WorkspaceView, ReadonlySet<FilePath>>()
+export function lockedPaths(view: WorkspaceView): ReadonlySet<FilePath> {
+  let set = lockedCache.get(view)
+  if (!set) {
+    set = new Set(view.files.filter((f) => f.locked).map((f) => f.path))
+    lockedCache.set(view, set)
+  }
+  return set
+}
+
 /** Free text of the query as index terms (negated words left out), for the concepts group and the name fallback. */
 function positiveText(parsed: ParsedQuery): string {
   return parsed.terms
@@ -88,6 +99,7 @@ export function runSearch(input: string, ctx: SearchContext, opts: SearchOptions
     const result = engine.search({
       terms: parsed.terms.map(({ text, phrase, negated }) => ({ text, phrase, negated })),
       open: parsed.open,
+      hideText: lockedPaths(view),
     })
     engineMs = result.ms
     mode = result.mode

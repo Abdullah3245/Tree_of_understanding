@@ -156,6 +156,8 @@ const UnlinkedRow = memo(function UnlinkedRow({ file, onChoose }: UnlinkedRowPro
                 </Chip>
                 <span className="sr-only">{`${mapName} · suggested from the file’s text`}</span>
               </>
+            ) : file.locked ? (
+              <span className="text-xs text-ink-muted">Locked: no suggestion</span>
             ) : (
               <span className="text-xs text-ink-muted">No clear match</span>
             )}
@@ -183,7 +185,7 @@ const UnlinkedRow = memo(function UnlinkedRow({ file, onChoose }: UnlinkedRowPro
                 Choose concept…
               </DropdownMenuItem>
               <DropdownMenuItem
-                disabled={file.missing || file.blurPreview}
+                disabled={file.missing || file.blurPreview || file.locked}
                 onSelect={() => void workspace.openFile(file.path).catch(() => undefined)}
               >
                 <ExternalLink aria-hidden="true" strokeWidth={1.75} />

@@ -1,16 +1,24 @@
 // src/features/library/FileTable.tsx — the Library's virtualised table (plan 60 §6.4): role="table" with aria-rowcount, a
 // sticky 40 px header, date group rows as virtual items, and one grid per row so columns line up without a <table>.
 import { memo, useRef, type ReactNode } from 'react'
-import { ExternalLink, Link2, Waypoints } from 'lucide-react'
+import { Ellipsis, ExternalLink, Link2, LockKeyhole, LockKeyholeOpen, Waypoints } from 'lucide-react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Chip } from '@/components/ui/chip'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import { FileIcon } from '@/components/ui/file-icon'
 import { WithTooltip } from '@/components/ui/tooltip'
 import { formatDate, formatRelative } from '@/lib/format'
 import type { EpochMs, FileEntry, FilePath, Id } from '@/lib/model/types'
 import { canOpenFile } from '@/lib/privacy/demo'
+import { relockFile } from '@/lib/privacy/fileLock'
+import { useAppStore } from '@/lib/store'
 import { conceptHref, highlightRanges, type FileHit } from '@/lib/search'
 import { useView } from '@/lib/store/hooks'
 import { cn } from '@/lib/utils'
@@ -21,6 +29,8 @@ import {
   type LibraryScope,
   type TableRow,
 } from '@/features/library/rows'
+import { FILE_LOCK_COPY } from '@/features/privacy/copy'
+import { openFileLockDialog } from '@/features/privacy/fileLockDialogStore'
 import { Highlight } from '@/features/search/Highlight'
 import { ResultSnippet } from '@/features/search/ResultSnippet'
 import { SuggestionChip } from '@/features/search/SuggestionChip'
@@ -36,9 +46,9 @@ const MAX_CHIPS = 3
 // of scrolling sideways with the actions clipped off the right edge.
 const COLS: Record<'linked' | 'unlinked', string> = {
   linked:
-    'grid-cols-[minmax(260px,1.3fr)_minmax(200px,1fr)_120px_68px] @max-[48rem]/table:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_68px]',
+    'grid-cols-[minmax(260px,1.3fr)_minmax(200px,1fr)_120px_104px] @max-[48rem]/table:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)_104px]',
   unlinked:
-    'grid-cols-[44px_minmax(240px,1.3fr)_minmax(200px,1fr)_112px_144px] @max-[48rem]/table:grid-cols-[28px_minmax(0,1.2fr)_minmax(0,1fr)_104px]',
+    'grid-cols-[44px_minmax(240px,1.3fr)_minmax(200px,1fr)_112px_180px] @max-[48rem]/table:grid-cols-[28px_minmax(0,1.2fr)_minmax(0,1fr)_140px]',
 }
 /** The date cell and header: hidden in the narrow layout (the drawer shows the date of the open file). */
 const DATE_CELL = '@max-[48rem]/table:hidden'
@@ -231,7 +241,12 @@ const FileRowItem = memo(function FileRowItem({
         </span>
       )}
       <span role="cell" className="flex min-w-0 items-center gap-3">
-        <FileIcon kind={entry.kind} size={density === 'compact' ? 28 : 32} missing={entry.missing} />
+        <FileIcon
+          kind={entry.kind}
+          size={density === 'compact' ? 28 : 32}
+          missing={entry.missing}
+          locked={entry.locked}
+        />
         <span className="flex min-w-0 flex-1 flex-col">
           <button
             type="button"
@@ -275,7 +290,13 @@ const FileRowItem = memo(function FileRowItem({
         )}
         <WithTooltip
           label={
-            openable ? 'Open in a new tab' : entry.missing ? 'This file is missing' : 'Hidden in Demo mode'
+            openable
+              ? 'Open in a new tab'
+              : entry.missing
+                ? 'This file is missing'
+                : entry.locked
+                  ? FILE_LOCK_COPY.openLocked
+                  : 'Hidden in Demo mode'
           }
         >
           <span className={cn(ABOVE_ROW, 'inline-flex')}>
@@ -290,10 +311,57 @@ const FileRowItem = memo(function FileRowItem({
             </Button>
           </span>
         </WithTooltip>
+        <RowMenu entry={entry} />
       </span>
     </div>
   )
 })
+
+/** The row's "More actions" menu: the password lock (an in-app lock; the file on disk is not changed). */
+function RowMenu({ entry }: { entry: FileEntry }) {
+  const readOnly = useAppStore((s) => s.readOnly)
+  return (
+    <DropdownMenu modal={false}>
+      <WithTooltip label="More actions">
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={FILE_LOCK_COPY.rowMenu(entry.name)}
+            className={ABOVE_ROW}
+          >
+            <Ellipsis aria-hidden="true" strokeWidth={1.75} />
+          </Button>
+        </DropdownMenuTrigger>
+      </WithTooltip>
+      <DropdownMenuContent align="end">
+        {!entry.hasLock ? (
+          <DropdownMenuItem disabled={readOnly} onSelect={() => openFileLockDialog(entry.path, 'lock')}>
+            <LockKeyhole aria-hidden="true" strokeWidth={1.75} />
+            {FILE_LOCK_COPY.panel.lockButton}
+          </DropdownMenuItem>
+        ) : (
+          <>
+            {entry.locked ? (
+              <DropdownMenuItem onSelect={() => openFileLockDialog(entry.path, 'unlock')}>
+                <LockKeyholeOpen aria-hidden="true" strokeWidth={1.75} />
+                {FILE_LOCK_COPY.panel.unlockButton}
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem onSelect={() => relockFile(entry.path)}>
+                <LockKeyhole aria-hidden="true" strokeWidth={1.75} />
+                {FILE_LOCK_COPY.panel.lockAgain}
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem disabled={readOnly} onSelect={() => openFileLockDialog(entry.path, 'remove')}>
+              {FILE_LOCK_COPY.panel.removeButton}
+            </DropdownMenuItem>
+          </>
+        )}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  )
+}
 
 function ConceptChips({ entry }: { entry: FileEntry }) {
   const view = useView()

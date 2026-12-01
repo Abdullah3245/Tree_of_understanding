@@ -53,4 +53,6 @@ export const SAMPLE_FILE: FileEntry = {
   note: false,
   missing: false,
   blurPreview: false,
+  hasLock: false,
+  locked: false,
 }

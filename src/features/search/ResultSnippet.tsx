@@ -19,8 +19,9 @@ export interface ResultSnippetProps {
 export function ResultSnippet({ hit, maxChars = 180, className, lines = 1 }: ResultSnippetProps) {
   const { entry, terms } = hit
   const snippet = useMemo(
-    () => (terms.length ? searchService.snippet(entry.path, terms, maxChars) : null),
-    [entry.path, terms, maxChars],
+    // A password-locked file shows no passage: its words stay hidden until it is unlocked.
+    () => (terms.length && !entry.locked ? searchService.snippet(entry.path, terms, maxChars) : null),
+    [entry.path, entry.locked, terms, maxChars],
   )
   if (!snippet?.text) return null
   const preview = demoPreview(entry, snippet.text)

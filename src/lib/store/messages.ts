@@ -33,6 +33,8 @@ export const HISTORY_LABEL = {
   publicFile: 'Unmark private',
   noteFile: 'Mark as personal note',
   plainFile: 'Unmark personal note',
+  lockFile: 'Lock file',
+  removeFileLock: 'Remove file lock',
   relinkFile: 'Relink file',
   forgetFile: 'Remove missing file',
   reset: 'Reset workspace',
@@ -50,6 +52,9 @@ export const STORE_TOAST = {
   relinked: (fileName: string | null) =>
     fileName ? `Connections moved to ${fileName}.` : 'Connections moved to the chosen file.',
   forgotten: 'Removed the missing file’s connections.',
+  fileLocked: (fileName: string | null) =>
+    `Locked ${fileName ?? 'the file'}. The file on your computer is not changed.`,
+  fileLockRemoved: (fileName: string | null) => `Lock removed from ${fileName ?? 'the file'}.`,
   renameFollowed: (fileName: string | null) =>
     fileName
       ? `Followed a renamed file: ${fileName} keeps its connections.`

@@ -459,7 +459,7 @@ const TreeRow = memo(function TreeRow(p: TreeRowProps) {
       data-concept-id={row.conceptId}
       data-path={row.path}
       data-new={p.isNew || undefined}
-      aria-label={`Open ${f.name} from ${here}${f.conceptIds.length > 1 ? `, linked to ${f.conceptIds.length} concepts` : ''}`}
+      aria-label={`Open ${f.name} from ${here}${f.conceptIds.length > 1 ? `, linked to ${f.conceptIds.length} concepts` : ''}${f.locked ? ', locked' : ''}`}
       draggable
       title={`Open ${f.name} · Drag onto a concept to link`}
       onDragStart={(e) => setDragPaths(e.nativeEvent, [row.path])}
@@ -480,7 +480,7 @@ const TreeRow = memo(function TreeRow(p: TreeRowProps) {
         className="relative flex min-w-0 items-center gap-2.5"
         style={{ paddingLeft: indent(row.depth) + 8 }}
       >
-        <FileIcon kind={f.kind} size={28} missing={f.missing} />
+        <FileIcon kind={f.kind} size={28} missing={f.missing} locked={f.locked} />
         <span className={cn('truncate', f.missing ? 'text-mist-700 line-through' : 'text-ink')}>
           {f.name}
         </span>

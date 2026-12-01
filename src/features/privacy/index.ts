@@ -28,3 +28,11 @@ export { DemoSettings } from '@/features/privacy/DemoSettings'
 export { LockSettings } from '@/features/privacy/LockSettings'
 export { SettingNote, SettingRow, type SettingRowProps } from '@/features/privacy/SettingRow'
 export { DEMO_COPY, LOCK_SHORTCUT, SYNC_COPY } from '@/features/privacy/copy'
+export { FileLockDialogHost } from '@/features/privacy/FileLockDialog'
+export {
+  openFileLockDialog,
+  closeFileLockDialog,
+  useFileLockDialog,
+  type FileLockDialogMode,
+} from '@/features/privacy/fileLockDialogStore'
+export { FILE_LOCK_COPY } from '@/features/privacy/copy'

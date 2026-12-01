@@ -576,6 +576,7 @@ export function createWorkspaceController(deps: WorkspaceDeps) {
     async openFile(path: FilePath): Promise<OpenResult> {
       const entry = selectView(get()).fileByPath.get(path)
       if (!entry || entry.missing) throw new FsError('not-found', 'This file is not in the folder any more.')
+      if (entry.locked) throw new FsError('permission', 'This file is locked. Unlock it first.')
       if (get().connection === 'needs-permission') await this.reconnect()
       const result = await openFileInNewTab(await this.getFile(path), entry)
       get().recordOpened(path)

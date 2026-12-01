@@ -12,6 +12,7 @@ import {
   type TouIndex,
 } from '@/lib/model/types'
 import { emptyIndex, isRecordEmpty, normalizeLabel } from '@/lib/model/validate'
+import { splitPath } from '@/lib/model/paths'
 import { HISTORY_LABEL as L, STORE_TOAST } from '@/lib/store/messages'
 import {
   COALESCE_MS,
@@ -515,6 +516,29 @@ export const createIndexSlice: AppSlice<IndexSlice> = (set, get) => {
     setFileNote(path, value) {
       flag(path, 'note', value, value ? L.noteFile : L.plainFile)
     },
+    setFileLock(path, lock) {
+      const file = get().scan.byPath.get(path)
+      const hide = get().prefs.demoMode && !!get().index.files[path]?.private
+      const name = hide ? null : splitPath(path).name
+      const done = get().commit(
+        lock ? L.lockFile : L.removeFileLock,
+        (d) => {
+          const rec =
+            d.files[path] ??
+            (file && lock
+              ? (d.files[path] = { size: file.size, modified: file.modified, links: [] })
+              : undefined)
+          if (!rec || (!lock && !rec.lock)) return
+          if (lock) rec.lock = { v: 1, salt: lock.salt, hash: lock.hash, iterations: lock.iterations }
+          else delete rec.lock
+          if (isRecordEmpty(rec)) delete d.files[path]
+        },
+        { toast: lock ? STORE_TOAST.fileLocked(name) : STORE_TOAST.fileLockRemoved(name) },
+      )
+      // A new lock starts locked; a removed one leaves nothing to remember.
+      if (done) get().setFileUnlocked(path, false)
+      return done
+    },
     relinkFile(from, to) {
       const file = get().scan.byPath.get(to)
       if (!file) return
@@ -531,6 +555,7 @@ export const createIndexSlice: AppSlice<IndexSlice> = (set, get) => {
             if (rec.starred) target.starred = true
             if (rec.private) target.private = true
             if (rec.note) target.note = true
+            if (rec.lock && !target.lock) target.lock = rec.lock
           } else d.files[to] = { ...rec, size: file.size, modified: file.modified }
           delete d.files[from]
         },

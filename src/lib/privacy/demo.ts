@@ -63,9 +63,12 @@ export function demoPreview(
   if (!entry?.blurPreview) return { text: text ?? '', blurred: false }
   return { text: text?.trim() ? redactText(text) : BLUR_PLACEHOLDER, blurred: true }
 }
-/** "Open", download, copy-text and drag-out are offered only when this is true (a blurred note would open unblurred). */
-export function canOpenFile(entry: Pick<FileEntry, 'blurPreview' | 'missing'> | undefined): boolean {
-  return !!entry && !entry.missing && !entry.blurPreview
+/** "Open", download, copy-text and drag-out are offered only when this is true (a blurred note would open unblurred,
+ *  a password-locked file would skip its password). */
+export function canOpenFile(
+  entry: (Pick<FileEntry, 'blurPreview' | 'missing'> & { locked?: boolean }) | undefined,
+): boolean {
+  return !!entry && !entry.missing && !entry.blurPreview && !entry.locked
 }
 
 /* ── lists that do not come from the view (search hits, rename candidates, drag payloads, lab tables) ── */
@@ -83,6 +86,17 @@ type RawState = {
 /** For code that holds a raw path (a drop, a URL parameter, a toast): true when Demo mode is hiding that file. */
 export function isHiddenPath(state: RawState, path: FilePath): boolean {
   return state.prefs.demoMode && !!state.index.files[path]?.private
+}
+/** For code that holds a raw path (search snippets, suggestions): true while a password-locked file has not been
+ *  unlocked in this tab, so its contents must not reach the screen. */
+export function isFileContentLocked(
+  state: {
+    index: { files: Record<FilePath, { lock?: unknown } | undefined> }
+    unlockedFiles: ReadonlySet<FilePath>
+  },
+  path: FilePath,
+): boolean {
+  return !!state.index.files[path]?.lock && !state.unlockedFiles.has(path)
 }
 /** The file name for a message, or null when Demo mode hides the file (say "a file" instead). */
 export function safeFileName(state: RawState, path: FilePath): string | null {

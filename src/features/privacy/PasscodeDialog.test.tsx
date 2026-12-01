@@ -95,6 +95,13 @@ describe('usePrivacyShortcuts', () => {
     expect(lastToast()).toBe('Set a passcode first.')
   })
 
+  it('locks the password-locked files opened in this tab again, even without a passcode', () => {
+    act(() => useAppStore.getState().setFileUnlocked('Notes/a.pdf', true))
+    renderHook(() => usePrivacyShortcuts())
+    press()
+    expect(useAppStore.getState().unlockedFiles.size).toBe(0)
+  })
+
   it('locks with ⌘⇧L / Ctrl+Shift+L when a passcode is set', async () => {
     await givePasscode('2580')
     renderHook(() => usePrivacyShortcuts())

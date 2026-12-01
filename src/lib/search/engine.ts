@@ -39,6 +39,8 @@ export interface EngineQuery {
   terms: EngineTerm[]
   open: boolean // the last term is still being typed → prefix match at any length
   limit?: number
+  /** Files whose TEXT must not match (password-locked): they are found by name, folder and linked concepts only. */
+  hideText?: ReadonlySet<FilePath>
 }
 export type MatchMode = 'strict' | 'fuzzy' | 'relaxed'
 export const IN_NAME = 1,
@@ -73,6 +75,7 @@ const FIELD_BIT: Record<string, number> = {
 }
 const identityTokenize = (s: string) => [s]
 const identityTerm = (s: string) => s
+const NO_TEXT_FIELDS = ['name', 'folder', 'concepts']
 const MINI_OPTIONS: Options<IndexDoc> = {
   idField: 'path',
   fields: ['name', 'folder', 'concepts', 'text'],
@@ -254,14 +257,25 @@ export class SearchEngine {
   search(q: EngineQuery): EngineResult {
     const started = performance.now()
     const plan = this.plan(q)
+    const hidden = q.hideText?.size ? q.hideText : null
+    const hides = (path: FilePath) => !!hidden?.has(path)
+    // A file whose text is hidden is compared on name, folder and concepts only: its own words never decide a match.
+    const normOf = (path: FilePath) =>
+      hides(path) ? normalise(path, this.docs.get(path)?.concepts ?? '', '') : this.norm(path)
     const run = (fuzzy: boolean, combine: 'AND' | 'OR') => {
       const query = plan.build(fuzzy, combine)
       if (!query) return []
-      let results = this.mini.search(query)
+      let results = hidden
+        ? [
+            ...this.mini.search(query, { filter: (r) => !hidden.has(r.id as string) }),
+            ...this.mini.search(query, { fields: NO_TEXT_FIELDS, filter: (r) => hidden.has(r.id as string) }),
+          ].sort((a, b) => b.score - a.score)
+        : this.mini.search(query)
       if (plan.phrases.length || plan.notPhrases.length)
         results = results.filter((r) => {
-          if (!this.isHydrated(r.id as string)) return true // text not back from IndexedDB yet: keep the hit
-          const norm = this.norm(r.id as string)
+          const path = r.id as string
+          if (!hides(path) && !this.isHydrated(path)) return true // text not back from IndexedDB yet: keep the hit
+          const norm = normOf(path)
           return plan.phrases.every((p) => norm.includes(p)) && !plan.notPhrases.some((p) => norm.includes(p))
         })
       return results
@@ -282,7 +296,7 @@ export class SearchEngine {
       let boosted = false
       for (let i = 0; i < top; i++) {
         const r = results[i]!
-        if (this.norm(r.id as string).includes(needle)) {
+        if (normOf(r.id as string).includes(needle)) {
           r.score *= PHRASE_BOOST
           boosted = true
         }

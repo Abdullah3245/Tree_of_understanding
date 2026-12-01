@@ -322,3 +322,86 @@ export const SHORTCUTS: Readonly<
     { label: 'Zoom to 100 %', keys: ['1'] },
   ],
 }
+
+/** "Lock with password…" for one file. An in-app lock: every line says so, none promises encryption. */
+export const FILE_LOCK_COPY = {
+  scope: 'Locks the file inside Tree of Understanding. The file on your computer is not changed.',
+  password: 'Password',
+  confirm: 'Enter it again',
+  hint: 'At least 4 characters.',
+  show: 'Show password',
+  tooShort: 'Use at least 4 characters.',
+  mismatch: 'The two passwords don’t match.',
+  empty: 'Enter the file’s password.',
+  wrong: (attemptsLeft: number) =>
+    attemptsLeft > 0
+      ? `That password isn’t right. ${plural(attemptsLeft, 'try', 'tries')} left before a short wait.`
+      : 'That password isn’t right.',
+  waitAnnouncement: 'Too many tries. The password field opens again after a short wait.',
+  unsupported: 'Password locks need a secure page (https or localhost).',
+  failed: 'Couldn’t save the lock. Try again.',
+  cancel: 'Cancel',
+  back: 'Back',
+  forgot: 'Forgot password?',
+  lock: {
+    title: 'Lock with a password',
+    description: (name: string) => `Ask for a password before ${name} shows its preview here.`,
+    submit: 'Lock file',
+  },
+  unlock: {
+    title: 'Unlock file',
+    description: (name: string) =>
+      `Enter the password for ${name}. It stays unlocked in this tab until you reload or lock the app.`,
+    submit: 'Unlock',
+  },
+  remove: {
+    title: 'Remove lock',
+    description: (name: string) => `Enter the password for ${name} to remove its lock. You can undo this.`,
+    submit: 'Remove lock',
+  },
+  forgotFlow: {
+    title: 'Forgot the password?',
+    body: 'The file itself is untouched on disk: you can still open it from your folder in Finder or File Explorer. Here you can remove the lock without its password.',
+    withPasscode: 'Enter your workspace passcode to remove the lock.',
+    passcodeLabel: 'Workspace passcode',
+    withoutPasscode:
+      'No workspace passcode is set, so anyone at this computer can remove a lock this way. Set one in Settings › Lock screen to protect this step.',
+    submit: 'Remove lock',
+    wrongPasscode: (attemptsLeft: number) =>
+      attemptsLeft > 0
+        ? `That passcode isn’t right. ${plural(attemptsLeft, 'try', 'tries')} left before a short wait.`
+        : 'Wrong passcode.',
+  },
+  panel: {
+    label: 'Password lock',
+    hintNone: 'Ask for a password before the preview shows here.',
+    hintLocked: 'Locked. The file on your computer is not changed.',
+    hintOpen: 'Unlocked in this tab until you reload or lock the app.',
+    lockButton: 'Lock with password…',
+    unlockButton: 'Unlock…',
+    removeButton: 'Remove lock…',
+    lockAgain: 'Lock again',
+    badgeLocked: 'Locked',
+    badgeOpen: 'Unlocked',
+  },
+  preview: {
+    title: 'Locked with a password',
+    body: 'Its preview and text stay hidden until you unlock it. The file on your computer is not changed.',
+    unlock: 'Unlock',
+  },
+  openLocked: 'Locked: unlock it first',
+  announce: {
+    locked: 'File locked.',
+    unlocked: 'File unlocked in this tab.',
+    removed: 'Lock removed.',
+  },
+  rowMenu: (name: string) => `More actions for ${name}`,
+  settings: {
+    label: 'Locked files',
+    none: 'No file is locked with a password. Lock one from its panel or from the Library.',
+    summary: (locked: number, open: number) =>
+      `${plural(locked, 'file')} locked with a password${open ? `, ${open} unlocked in this tab` : ''}.`,
+    lockAll: 'Lock all again',
+    lockedAll: (n: number) => `Locked ${plural(n, 'file')} again.`,
+  },
+} as const

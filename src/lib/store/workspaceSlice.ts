@@ -4,6 +4,7 @@ import { applyReconcile, planReconcile } from '@/lib/fs/reconcile'
 import { comparePaths, splitPath } from '@/lib/model/paths'
 import { EMPTY_LOCAL } from '@/lib/model/types'
 import { STORE_TOAST } from '@/lib/store/messages'
+import { EMPTY_SET } from '@/lib/store/uiSlice'
 import { RECENT_LIMIT, type AppSlice, type ScanState, type WorkspaceSlice } from '@/lib/store/types'
 
 const emptyScan = (): ScanState => ({
@@ -42,6 +43,7 @@ export const createWorkspaceSlice: AppSlice<WorkspaceSlice> = (set, get) => ({
       linking: null,
       pendingLink: null,
       dropTarget: null,
+      unlockedFiles: EMPTY_SET, // another workspace: nothing it holds was unlocked here
       save: { state: 'saved', savedAt: null, error: null },
       scan: scan
         ? {

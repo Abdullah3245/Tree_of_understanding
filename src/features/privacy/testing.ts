@@ -1,6 +1,7 @@
 // src/features/privacy/testing.ts — shared set-up for the privacy and Settings component tests (never imported by the app).
 import { act } from '@testing-library/react'
 import { DEFAULT_PREFERENCES, EMPTY_LOCAL, type Preferences } from '@/lib/model/types'
+import { resetFileLockForTests } from '@/lib/privacy/fileLock'
 import { resetLockForTests } from '@/lib/privacy/lock'
 import { resetNetworkMonitorForTests } from '@/lib/privacy/network'
 import { hashPasscode } from '@/lib/privacy/passcode'
@@ -16,6 +17,7 @@ export function resetPrivacyTest(prefs: Partial<Preferences> = {}): void {
     /* jsdom always has both */
   }
   resetLockForTests()
+  resetFileLockForTests()
   resetNetworkMonitorForTests()
   window.history.replaceState(null, '', '#/')
   act(() => {

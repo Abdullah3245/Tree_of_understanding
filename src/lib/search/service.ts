@@ -7,6 +7,7 @@ import type { FilePath, TouIndex, WorkspaceFile, WorkspaceId } from '@/lib/model
 import type { SearchRecord, TextRecord } from '@/lib/persist/db'
 import { record, startTimer } from '@/lib/perf/metrics'
 import type { AppState } from '@/lib/store/types'
+import { isFileContentLocked } from '@/lib/privacy/demo'
 import { selectView } from '@/lib/store/view'
 import { conceptIndexFor, type ConceptIndex } from '@/lib/search/conceptIndex'
 import { SearchEngine, listingSignature, type DocState } from '@/lib/search/engine'
@@ -54,8 +55,9 @@ export interface SearchService {
   start(): void
   engine(): SearchEngine | null
   conceptIndex(): ConceptIndex
+  /** null while the file is password-locked: its words never reach the screen. */
   snippet(path: FilePath, terms: readonly string[], maxChars?: number): Snippet | null
-  /** null = a kind without text (images); 'pending' = text not read yet. */
+  /** null = a kind without text (images) or a password-locked file; 'pending' = text not read yet. */
   suggestFor(path: FilePath): Suggestion | 'pending' | null
   /** Throws away cached texts and the saved index, extracts everything again. Resolves when ready. */
   reindex(): Promise<void>
@@ -551,11 +553,12 @@ export function createSearchService(deps: SearchDeps): SearchService {
       return conceptIndexFor(view.conceptById, view.mapById)
     },
     snippet(path, terms, maxChars) {
+      if (isFileContentLocked(state(), path)) return null
       return session?.engine?.snippet(path, terms, maxChars) ?? null
     },
     suggestFor(path) {
       const file = state().scan.byPath.get(path)
-      if (!file || !extractKindOf(file)) return null
+      if (!file || !extractKindOf(file) || isFileContentLocked(state(), path)) return null
       const engine = session?.engine
       if (!engine) return 'pending'
       const meta = engine.meta(path)

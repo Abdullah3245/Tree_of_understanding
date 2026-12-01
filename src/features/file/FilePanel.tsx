@@ -1,6 +1,7 @@
 // src/features/file/FilePanel.tsx — one file, in place (plan 10 §4.8). Shared by the map's side panel, Folders and
 // Library. It shows the file's real contents, the concepts it lives under, and the actions that never copy it: open
-// the original, link it to another concept, star it, mark it private or a personal note.
+// the original, link it to another concept, star it, mark it private or a personal note, or lock it with a password
+// (an in-app lock: the file on disk is never changed).
 import { useEffect, useId, useRef, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import {
@@ -11,6 +12,8 @@ import {
   FileX2,
   FolderOpen,
   Link2,
+  LockKeyhole,
+  LockKeyholeOpen,
   Star,
   TriangleAlert,
 } from 'lucide-react'
@@ -37,10 +40,12 @@ import { formatBytes, formatRelative, kindLabel } from '@/lib/format'
 import { splitPath } from '@/lib/model/paths'
 import type { FilePath, Id } from '@/lib/model/types'
 import { workspace } from '@/lib/persist'
-import { canOpenFile, markFiles, PRIVACY_TOAST } from '@/lib/privacy'
+import { canOpenFile, markFiles, PRIVACY_TOAST, relockFile } from '@/lib/privacy'
 import { useAppStore } from '@/lib/store'
 import { useFile, useView } from '@/lib/store/hooks'
 import { cn } from '@/lib/utils'
+import { FILE_LOCK_COPY } from '@/features/privacy/copy'
+import { openFileLockDialog } from '@/features/privacy/fileLockDialogStore'
 import { PreviewCard } from './PreviewCard'
 import type { PreviewDeps } from './preview'
 
@@ -113,6 +118,26 @@ export function FilePanel({ path, onBack, previewDeps }: FilePanelProps) {
   const backLabel = backConcept ? `Back to ${backConcept.name}` : onMap ? 'Back to map' : 'Back to files'
 
   const linkingThis = !!linking?.paths.includes(path)
+
+  // Lock changes are announced once (not on first render, not when another file opens).
+  const lockState = !file?.hasLock ? 'none' : file.locked ? 'locked' : 'open'
+  const [announced, setAnnounced] = useState<{ path: FilePath; state: string; message: string }>({
+    path,
+    state: lockState,
+    message: '',
+  })
+  if (announced.path !== path) setAnnounced({ path, state: lockState, message: '' })
+  else if (announced.state !== lockState)
+    setAnnounced({
+      path,
+      state: lockState,
+      message:
+        lockState === 'locked'
+          ? FILE_LOCK_COPY.announce.locked
+          : lockState === 'open'
+            ? FILE_LOCK_COPY.announce.unlocked
+            : FILE_LOCK_COPY.announce.removed,
+    })
 
   // Link mode ended without the relationship popover (Esc, the banner's Cancel): focus goes back to the button (D26).
   const wasLinking = useRef(false)
@@ -221,6 +246,10 @@ export function FilePanel({ path, onBack, previewDeps }: FilePanelProps) {
           {file.name}
         </h2>
         <p className="text-xs text-ink-muted">{meta.join(' · ')}</p>
+        {file.hasLock && <LockBadge locked={file.locked} />}
+        <p className="sr-only" aria-live="polite" data-testid="lock-announcement">
+          {announced.message}
+        </p>
       </header>
 
       {file.missing && (
@@ -268,7 +297,12 @@ export function FilePanel({ path, onBack, previewDeps }: FilePanelProps) {
         </Banner>
       )}
 
-      <PreviewCard file={file} deps={previewDeps} />
+      <PreviewCard
+        file={file}
+        deps={previewDeps}
+        onUnlock={() => openFileLockDialog(file.path, 'unlock')}
+        onRelock={() => relockFile(file.path)}
+      />
 
       <div className="flex flex-wrap gap-2">
         {/* The wrapper is always here (display: contents when idle) so the button keeps its identity in link mode:
@@ -310,7 +344,15 @@ export function FilePanel({ path, onBack, previewDeps }: FilePanelProps) {
             Open
           </Button>
         ) : (
-          <WithTooltip label={file.missing ? 'File not found' : 'Hidden in Demo mode'}>
+          <WithTooltip
+            label={
+              file.missing
+                ? 'File not found'
+                : file.locked
+                  ? FILE_LOCK_COPY.openLocked
+                  : 'Hidden in Demo mode'
+            }
+          >
             <Button
               variant="secondary"
               aria-disabled="true"
@@ -365,6 +407,7 @@ export function FilePanel({ path, onBack, previewDeps }: FilePanelProps) {
         note={file.note}
         demo={demo}
         disabled={readOnly}
+        lock={lockState}
       />
 
       <div className="flex items-start gap-2 text-xs text-ink-muted">
@@ -409,11 +452,29 @@ interface PrivacyTogglesProps {
   note: boolean
   demo: boolean
   disabled: boolean
+  lock: 'none' | 'locked' | 'open'
+}
+
+/** Under the title while the file has a password: the state in words, not only an icon. */
+function LockBadge({ locked }: { locked: boolean }) {
+  const Icon = locked ? LockKeyhole : LockKeyholeOpen
+  return (
+    <p
+      className={cn(
+        'inline-flex items-center gap-1.5 self-start rounded-sm px-2 py-0.5 text-xs font-bold',
+        locked ? 'bg-blue-100 text-blue-800' : 'bg-mist-100 text-mist-800',
+      )}
+      data-testid="lock-badge"
+    >
+      <Icon className="size-3.5" strokeWidth={2} aria-hidden="true" />
+      {locked ? FILE_LOCK_COPY.panel.badgeLocked : FILE_LOCK_COPY.panel.badgeOpen}
+    </p>
+  )
 }
 
 /** "Private" hides the file on every screen in Demo mode; "Personal note" blurs its preview there. Turning either off
  *  while Demo mode is on would show something Demo mode is hiding, so that direction waits until Demo mode is off. */
-function PrivacyToggles({ path, isPrivate, note, demo, disabled }: PrivacyTogglesProps) {
+function PrivacyToggles({ path, isPrivate, note, demo, disabled, lock }: PrivacyTogglesProps) {
   const ids = useId()
   const rows = [
     {
@@ -455,6 +516,50 @@ function PrivacyToggles({ path, isPrivate, note, demo, disabled }: PrivacyToggle
           />
         </div>
       ))}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+        <div className="min-w-0">
+          <p id={`${ids}-lock`} className="text-sm font-bold text-ink">
+            {FILE_LOCK_COPY.panel.label}
+          </p>
+          <p id={`${ids}-lock-hint`} className="text-xs text-ink-muted">
+            {lock === 'none'
+              ? FILE_LOCK_COPY.panel.hintNone
+              : lock === 'locked'
+                ? FILE_LOCK_COPY.panel.hintLocked
+                : FILE_LOCK_COPY.panel.hintOpen}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {lock === 'none' ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={disabled}
+              aria-describedby={`${ids}-lock-hint`}
+              onClick={() => openFileLockDialog(path, 'lock')}
+            >
+              <LockKeyhole aria-hidden="true" strokeWidth={1.75} />
+              {FILE_LOCK_COPY.panel.lockButton}
+            </Button>
+          ) : (
+            <>
+              {lock === 'locked' && (
+                <Button variant="secondary" size="sm" onClick={() => openFileLockDialog(path, 'unlock')}>
+                  {FILE_LOCK_COPY.panel.unlockButton}
+                </Button>
+              )}
+              <Button
+                variant="ghost"
+                size="sm"
+                disabled={disabled}
+                onClick={() => openFileLockDialog(path, 'remove')}
+              >
+                {FILE_LOCK_COPY.panel.removeButton}
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
     </section>
   )
 }

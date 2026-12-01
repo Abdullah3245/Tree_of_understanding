@@ -22,7 +22,10 @@ export interface ViewInput {
   files: readonly WorkspaceFile[]
   demoMode: boolean
   studentName: string
+  /** Password-locked files unlocked in this tab (store `unlockedFiles`). */
+  unlocked?: ReadonlySet<FilePath>
 }
+const NONE: ReadonlySet<FilePath> = new Set()
 
 function group<T>(items: readonly T[], key: (t: T) => Id): Map<Id, T[]> {
   const out = new Map<Id, T[]>()
@@ -36,7 +39,13 @@ function group<T>(items: readonly T[], key: (t: T) => Id): Map<Id, T[]> {
 }
 
 // FileEntry identity is reused while its inputs are unchanged, so memo()-ed rows do not re-render after unrelated commits.
-type Cached = { rec: FileRecord | undefined; concepts: readonly Concept[]; demo: boolean; entry: FileEntry }
+type Cached = {
+  rec: FileRecord | undefined
+  concepts: readonly Concept[]
+  demo: boolean
+  open: boolean
+  entry: FileEntry
+}
 const entryCache = new WeakMap<WorkspaceFile, Cached>()
 let missingCache = new Map<FilePath, { rec: FileRecord; file: WorkspaceFile }>()
 
@@ -46,6 +55,7 @@ function makeEntry(
   conceptMap: Map<Id, Id>,
   demo: boolean,
   missing: boolean,
+  open: boolean,
 ): FileEntry {
   const links = rec ? rec.links.filter((l) => conceptMap.has(l.conceptId)) : []
   const conceptIds = links.map((l) => l.conceptId)
@@ -60,10 +70,18 @@ function makeEntry(
     note,
     missing,
     blurPreview: demo && note,
+    hasLock: !!rec?.lock,
+    locked: !!rec?.lock && !open,
   }
 }
 
-export function buildView({ index, files, demoMode, studentName }: ViewInput): WorkspaceView {
+export function buildView({
+  index,
+  files,
+  demoMode,
+  studentName,
+  unlocked = NONE,
+}: ViewInput): WorkspaceView {
   const conceptMap = new Map(index.concepts.map((c) => [c.id, c.mapId]))
   const onDisk = new Set<FilePath>()
   const all: FileEntry[] = []
@@ -73,13 +91,20 @@ export function buildView({ index, files, demoMode, studentName }: ViewInput): W
       hiddenCount++
       return
     } // ← the one place private files are removed
+    const open = !!rec?.lock && unlocked.has(file.path)
     const hit = entryCache.get(file)
-    if (hit && hit.rec === rec && hit.concepts === index.concepts && hit.demo === demoMode) {
+    if (
+      hit &&
+      hit.rec === rec &&
+      hit.concepts === index.concepts &&
+      hit.demo === demoMode &&
+      hit.open === open
+    ) {
       all.push(hit.entry)
       return
     }
-    const entry = makeEntry(file, rec, conceptMap, demoMode, missing)
-    entryCache.set(file, { rec, concepts: index.concepts, demo: demoMode, entry })
+    const entry = makeEntry(file, rec, conceptMap, demoMode, missing, open)
+    entryCache.set(file, { rec, concepts: index.concepts, demo: demoMode, open, entry })
     all.push(entry)
   }
   for (const f of files) {
@@ -150,25 +175,28 @@ export function buildView({ index, files, demoMode, studentName }: ViewInput): W
   }
 }
 
-/** Memoised on the four input references: same inputs → the very same WorkspaceView object (required by Zustand v5 selectors). */
+/** Memoised on the five input references: same inputs → the very same WorkspaceView object (required by Zustand v5 selectors). */
 let last: { input: ViewInput; view: WorkspaceView } | null = null
 export function selectView(state: {
   index: TouIndex
   scan: { files: readonly WorkspaceFile[] }
   prefs: { demoMode: boolean; studentName: string }
+  unlockedFiles?: ReadonlySet<FilePath>
 }): WorkspaceView {
   const input: ViewInput = {
     index: state.index,
     files: state.scan.files,
     demoMode: state.prefs.demoMode,
     studentName: state.prefs.studentName,
+    unlocked: state.unlockedFiles ?? NONE,
   }
   if (
     last &&
     last.input.index === input.index &&
     last.input.files === input.files &&
     last.input.demoMode === input.demoMode &&
-    last.input.studentName === input.studentName
+    last.input.studentName === input.studentName &&
+    last.input.unlocked === input.unlocked
   )
     return last.view
   last = { input, view: buildView(input) }

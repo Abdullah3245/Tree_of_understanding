@@ -86,6 +86,14 @@ export interface FileRecord {
   starred?: boolean
   private?: boolean // hidden on every screen in Demo mode
   note?: boolean // personal note: preview blurred in Demo mode
+  lock?: FileLock // in-app password lock: preview, snippets and content search wait for the password. The file on disk is untouched.
+}
+/** A file's password, as a salted PBKDF2-SHA-256 hash only (never the password). Travels with the folder in the .tou. */
+export interface FileLock {
+  v: 1
+  salt: string /* base64, 16 bytes */
+  hash: string /* base64, 32 bytes */
+  iterations: number
 }
 export interface FileLink {
   conceptId: Id
@@ -140,6 +148,8 @@ export interface FileEntry extends WorkspaceFile {
   note: boolean
   missing: boolean // has a record but no file on disk
   blurPreview: boolean // Demo mode && note
+  hasLock: boolean // the file has a password lock (FileRecord.lock)
+  locked: boolean // hasLock && not unlocked in this browser session: no preview, no snippets, no content search
 }
 export interface Hierarchy {
   parentOf: Map<Id, Id | null>

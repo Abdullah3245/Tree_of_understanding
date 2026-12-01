@@ -68,7 +68,12 @@ export const FileRow = React.forwardRef<HTMLButtonElement, FileRowProps>(functio
         className,
       )}
     >
-      <FileIcon kind={file.kind} size={density === 'panel' ? 36 : 32} missing={file.missing} />
+      <FileIcon
+        kind={file.kind}
+        size={density === 'panel' ? 36 : 32}
+        missing={file.missing}
+        locked={file.locked}
+      />
       <button
         ref={ref}
         type={type ?? 'button'}

@@ -10,6 +10,7 @@ import {
   type WorkspaceId,
 } from '@/lib/model/types'
 import type { SearchRecord, TextRecord } from '@/lib/persist/db'
+import { hashFilePassword } from '@/lib/privacy/passcode'
 import { createAppStore } from '@/lib/store'
 import type { ExtractOutcome, Extractor } from '@/lib/search/extractClient'
 import type { ExtractKind } from '@/lib/search/extractText'
@@ -138,6 +139,21 @@ const hits = (service: ReturnType<typeof createSearchService>, q: string) => {
 }
 
 describe('search service', () => {
+  it('gives a password-locked file no snippet and no suggestion until it is unlocked', async () => {
+    const { service, store } = setup()
+    await ready(service)
+    expect(service.snippet(B, ['merge'])?.text).toContain('Merge sort')
+    expect(service.suggestFor(B)).not.toBeNull()
+    const lock = await hashFilePassword('tulip-42', { iterations: 1000 })
+    store.getState().setFileLock(B, lock)
+    expect(service.snippet(B, ['merge'])).toBeNull()
+    expect(service.suggestFor(B)).toBeNull()
+    store.getState().setFileUnlocked(B, true)
+    expect(service.snippet(B, ['merge'])?.text).toContain('Merge sort')
+    expect(service.suggestFor(B)).not.toBeNull()
+    service.dispose()
+  })
+
   it('indexes a fresh workspace and saves texts and the index', async () => {
     const { service, mem, calls } = setup()
     await ready(service)

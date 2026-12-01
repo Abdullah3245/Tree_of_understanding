@@ -1,5 +1,6 @@
 // src/features/privacy/lockActions.ts — "Lock now" for the UI (Settings, palette, profile menu, ⌘⇧L) and the
 // passcode-exists hook the shell uses to label it.
+import { relockAllFiles } from '@/lib/privacy/fileLock'
 import { lockNow as lockWorkspace } from '@/lib/privacy/lock'
 import { useAppStore } from '@/lib/store'
 import { LOCK_COPY } from '@/features/privacy/copy'
@@ -14,9 +15,11 @@ export function useLockAvailable(): boolean {
   return useAppStore((s) => s.prefs.passcode !== null)
 }
 
-/** Locks every tab of the app. Without a passcode it opens Settings › Lock screen and says why instead. */
+/** Locks every tab of the app. Without a passcode it opens Settings › Lock screen and says why instead; the files
+ *  unlocked with their password in this tab lock again either way. */
 export function lockNow(): void {
   if (lockWorkspace()) return
+  relockAllFiles()
   goToSettings('lock')
   useAppStore.getState().pushToast({ kind: 'info', message: LOCK_COPY.needsPasscode })
 }

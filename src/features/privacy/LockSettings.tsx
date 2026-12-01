@@ -1,14 +1,22 @@
 // src/features/privacy/LockSettings.tsx — Settings › Lock screen (plan 50 §5, §3.2, §3.4–3.5): passcode set / change /
-// remove, Lock now (⌘⇧L), the auto-lock delay, and an honest line about what the lock does not do.
+// remove, Lock now (⌘⇧L), the auto-lock delay, the password-locked files ("Lock all again"), and an honest line about
+// what the lock does not do.
 import { useId, useState } from 'react'
 import { Info, KeyRound, LockKeyhole } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Kbd } from '@/components/ui/kbd'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import type { AutoLockMinutes } from '@/lib/model/types'
+import { relockAllFiles } from '@/lib/privacy/fileLock'
 import { isPasscodeSupported } from '@/lib/privacy/passcode'
 import { useAppStore } from '@/lib/store'
-import { LOCK_SETTINGS_COPY as COPY, LOCK_SHORTCUT, PASSCODE_COPY } from '@/features/privacy/copy'
+import { useView } from '@/lib/store/hooks'
+import {
+  LOCK_SETTINGS_COPY as COPY,
+  FILE_LOCK_COPY,
+  LOCK_SHORTCUT,
+  PASSCODE_COPY,
+} from '@/features/privacy/copy'
 import { lockNow } from '@/features/privacy/lockActions'
 import { PasscodeDialog, type PasscodeDialogMode } from '@/features/privacy/PasscodeDialog'
 import { SettingNote, SettingRow } from '@/features/privacy/SettingRow'
@@ -98,6 +106,8 @@ export function LockSettings() {
         }
       />
 
+      <LockedFilesRow />
+
       <SettingNote
         icon={
           <KeyRound className="mt-0.5 size-4 shrink-0 text-mist-700" strokeWidth={1.75} aria-hidden="true" />
@@ -113,5 +123,34 @@ export function LockSettings() {
 
       <PasscodeDialog mode={mode} open={open} onOpenChange={setOpen} />
     </div>
+  )
+}
+
+/** How many files have a password lock (counted from the view, so Demo mode's hidden files are not counted, as on every
+ *  other screen), and "Lock all again" for the ones unlocked in this tab. */
+function LockedFilesRow() {
+  const view = useView()
+  let locked = 0
+  let open = 0
+  for (const f of view.files) {
+    if (!f.hasLock) continue
+    locked++
+    if (!f.locked) open++
+  }
+  const relockAll = () => {
+    if (relockAllFiles())
+      useAppStore.getState().pushToast({ kind: 'success', message: FILE_LOCK_COPY.settings.lockedAll(open) })
+  }
+  return (
+    <SettingRow
+      label={FILE_LOCK_COPY.settings.label}
+      hint={locked ? FILE_LOCK_COPY.settings.summary(locked, open) : FILE_LOCK_COPY.settings.none}
+      control={
+        <Button variant="secondary" size="sm" disabled={open === 0} onClick={relockAll}>
+          <LockKeyhole aria-hidden="true" strokeWidth={1.75} />
+          {FILE_LOCK_COPY.settings.lockAll}
+        </Button>
+      }
+    />
   )
 }

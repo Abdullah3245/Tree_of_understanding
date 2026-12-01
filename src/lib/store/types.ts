@@ -5,6 +5,7 @@ import type {
   Concept,
   ConceptMap,
   ConnectionState,
+  FileLock,
   FilePath,
   Id,
   IsoDate,
@@ -121,6 +122,9 @@ export interface IndexSlice {
   toggleFileStar(path: FilePath): void
   setFilePrivate(path: FilePath, value: boolean): void
   setFileNote(path: FilePath, value: boolean): void
+  /** Sets (a hash from lib/privacy) or removes a file's password lock. One undo step with a toast. Use the actions in
+   *  lib/privacy/fileLock.ts: they hash the password and check it before removing. */
+  setFileLock(path: FilePath, lock: FileLock | null): boolean
   relinkFile(from: FilePath, to: FilePath): void // manual fix for a missing file; merges into an existing record
   forgetFile(path: FilePath): void // drop the record of a missing file
 }
@@ -174,6 +178,12 @@ export interface UiSlice {
   toasts: Toast[] // at most TOAST_LIMIT, oldest first
   pushToast(toast: ToastInput): number
   dismissToast(id: number): void
+  /** Password-locked files opened in THIS tab since it loaded: memory only, never saved. Emptied by a reload, by the
+   *  workspace lock (⌘⇧L), by a workspace switch and by "Lock again". */
+  unlockedFiles: ReadonlySet<FilePath>
+  setFileUnlocked(path: FilePath, unlocked: boolean): void
+  /** "Lock all again": returns how many files were unlocked. */
+  relockAllFiles(): number
 }
 
 export interface SelectionSlice {
