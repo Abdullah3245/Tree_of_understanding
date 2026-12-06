@@ -4,6 +4,7 @@ import { SETTINGS_COPY } from '@/features/privacy/copy'
 
 export const SETTINGS_SECTION_IDS = [
   'profile',
+  'appearance',
   'workspace',
   'demo',
   'lock',

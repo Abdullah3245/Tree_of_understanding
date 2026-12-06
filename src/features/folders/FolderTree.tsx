@@ -432,7 +432,7 @@ const TreeRow = memo(function TreeRow(p: TreeRowProps) {
           <span className="truncate font-bold text-ink">{name}</span>
           {row.kind === 'folder' && <Count value={row.count} aria-hidden="true" />}
           {p.dropHover && (
-            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-sm bg-blue-600 px-2 text-xs font-bold text-white">
+            <span className="inline-flex h-6 shrink-0 items-center gap-1 rounded-sm bg-action px-2 text-xs font-bold text-white">
               <Link2 className="size-3.5" strokeWidth={2} aria-hidden="true" />
               Link here
             </span>
@@ -491,7 +491,7 @@ const TreeRow = memo(function TreeRow(p: TreeRowProps) {
           </span>
         )}
         {p.isNew && (
-          <span className="shrink-0 rounded-sm bg-blue-600 px-1.5 py-0.5 text-xs leading-4 font-bold text-white">
+          <span className="shrink-0 rounded-sm bg-action px-1.5 py-0.5 text-xs leading-4 font-bold text-white">
             New
           </span>
         )}

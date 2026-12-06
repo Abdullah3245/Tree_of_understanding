@@ -206,9 +206,9 @@ function AudienceOption({
     >
       <span
         aria-hidden="true"
-        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-input bg-surface group-data-[state=checked]:border-blue-600"
+        className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full border border-input bg-surface group-data-[state=checked]:border-action"
       >
-        <RadioGroup.Indicator className="size-2 rounded-full bg-blue-600" />
+        <RadioGroup.Indicator className="size-2 rounded-full bg-action" />
       </span>
       <span className="min-w-0">
         <span className="block text-sm font-bold text-ink">{label}</span>

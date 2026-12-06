@@ -94,7 +94,7 @@ export const FileIcon = React.forwardRef<HTMLSpanElement, FileIconProps>(functio
         <span
           aria-hidden="true"
           className={cn(
-            'absolute grid place-items-center rounded-full bg-blue-700 text-white ring-2 ring-surface',
+            'absolute grid place-items-center rounded-full bg-action-hover text-white ring-2 ring-surface',
             BADGE[size],
           )}
         >

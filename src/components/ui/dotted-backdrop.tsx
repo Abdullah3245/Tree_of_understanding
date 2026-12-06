@@ -1,5 +1,6 @@
 import { forwardRef, type ComponentType } from 'react'
 import { useReducedMotion } from 'motion/react'
+import { useResolvedTheme, type ResolvedTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 
 export interface DottedBackdropProps {
@@ -29,17 +30,19 @@ const vendor = import.meta.glob<{ default: ComponentType<FlickerLike> }>('../rea
 })
 const Flicker = vendor['../react-bits/flicker.tsx']?.default
 
-// Canvas colours cannot be CSS variables: Flicker parses `overlayColor` as hex. These are the brand hexes.
-const SILVER = '#acbcbf'
-const BLUE = '#5289ad'
-const MINT = '#f4fcfb'
+// Canvas colours cannot be CSS variables: Flicker parses `overlayColor` as hex. Light uses the brand hexes; dark uses
+// the dark theme's page colour (src/styles/index.css `.dark`) with dimmer dots.
+const COLORS: Record<ResolvedTheme, { dot: string; glow: string; paper: string }> = {
+  light: { dot: '#acbcbf', glow: '#5289ad', paper: '#f4fcfb' },
+  dark: { dot: '#3d5a6b', glow: '#73a7ca', paper: '#0f1d26' },
+}
 /** Same pitch as the map's dotted paper (19 px). */
 const PITCH = 19
-const STATIC_DOTS = {
-  backgroundImage: `radial-gradient(circle, ${SILVER} 1.2px, transparent 1.7px)`,
+const staticDots = (dot: string) => ({
+  backgroundImage: `radial-gradient(circle, ${dot} 1.2px, transparent 1.7px)`,
   backgroundSize: `${PITCH}px ${PITCH}px`,
   maskImage: 'radial-gradient(ellipse at center, #000 20%, transparent 78%)',
-}
+})
 
 /**
  * Quietly twinkling dotted paper for screens with no working content: lock screen, workspace gate (plan 70 §3).
@@ -50,6 +53,8 @@ export const DottedBackdrop = forwardRef<HTMLDivElement, DottedBackdropProps>(fu
   ref,
 ) {
   const reduced = useReducedMotion()
+  const theme = useResolvedTheme()
+  const colors = COLORS[theme]
   const live = Boolean(Flicker) && animated && !reduced
   return (
     <div
@@ -60,20 +65,21 @@ export const DottedBackdrop = forwardRef<HTMLDivElement, DottedBackdropProps>(fu
     >
       {live && Flicker ? (
         <Flicker
+          key={theme} // the canvas reads its colours once; a new theme starts a fresh one
           spacing={PITCH}
           particleSize={1.4}
-          color={SILVER}
-          glowColor={BLUE}
+          color={colors.dot}
+          glowColor={colors.glow}
           alpha={0.9}
           overlay={1}
-          overlayColor={MINT}
+          overlayColor={colors.paper}
           minFrequency={0.08}
           maxFrequency={0.3}
           flickerChance={0.35}
           mouseEffect={false}
         />
       ) : (
-        <div className="absolute inset-0 opacity-45" style={STATIC_DOTS} />
+        <div className="absolute inset-0 opacity-45" style={staticDots(colors.dot)} />
       )}
     </div>
   )

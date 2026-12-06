@@ -12,11 +12,13 @@ import {
   House,
   Info,
   LockKeyhole,
+  Moon,
   Network,
   Plus,
   Search,
   SearchX,
   Settings,
+  Sun,
   Unlink,
   Waypoints,
   type LucideIcon,
@@ -37,8 +39,10 @@ import { fileHref, markSearchInput, useQuickFind, useSearchStatus, type QuickFin
 import { fold } from '@/lib/search/tokenize'
 import { useAppStore } from '@/lib/store'
 import { actions, useRecentFiles, useView } from '@/lib/store/hooks'
+import { useResolvedTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { lockNow, useLockAvailable } from '@/features/privacy'
+import { SETTINGS_COPY } from '@/features/privacy/copy'
 import { FilterChips } from '@/features/search/FilterChips'
 import { Highlight } from '@/features/search/Highlight'
 import { ResultSnippet } from '@/features/search/ResultSnippet'
@@ -133,6 +137,7 @@ function PaletteBody({ close, onCommand }: { close(): void; onCommand?(c: Palett
   const status = useSearchStatus()
   const demo = useAppStore((s) => s.prefs.demoMode)
   const lockAvailable = useLockAvailable()
+  const dark = useResolvedTheme() === 'dark'
   const text = q.trim()
 
   // A new query starts at the top again ("Search all files" is the default row).
@@ -217,6 +222,16 @@ function PaletteBody({ close, onCommand }: { close(): void; onCommand?(c: Palett
       })
     list.push(
       {
+        id: 'theme',
+        label: dark ? SETTINGS_COPY.appearance.toLight : SETTINGS_COPY.appearance.toDark,
+        icon: dark ? Sun : Moon,
+        words: 'theme appearance dark light night colour color',
+        run: () => {
+          close()
+          useAppStore.getState().setPrefs({ theme: dark ? 'light' : 'dark' })
+        },
+      },
+      {
         id: 'settings',
         label: 'Open settings',
         icon: Settings,
@@ -234,7 +249,7 @@ function PaletteBody({ close, onCommand }: { close(): void; onCommand?(c: Palett
     return list
     // the run closures only call stable helpers (navigate, close)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [demo, lockAvailable])
+  }, [demo, lockAvailable, dark])
 
   const found = useMemo(() => items.filter((i) => i.kind !== 'all'), [items])
   const options = useMemo<Option[]>(() => {

@@ -106,7 +106,7 @@ export function LibrarySearchBar({
             {count > 0 && (
               <span
                 aria-hidden="true"
-                className="absolute -top-1.5 -right-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-blue-600 px-1 text-xs leading-none font-bold text-white tabular-nums ring-2 ring-canvas"
+                className="absolute -top-1.5 -right-1.5 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-action px-1 text-xs leading-none font-bold text-white tabular-nums ring-2 ring-canvas"
               >
                 {count}
               </span>

@@ -7,6 +7,7 @@ import {
   type AutoLockMinutes,
   type PasscodeRecord,
   type Preferences,
+  type ThemePreference,
   type WheelMode,
 } from '@/lib/model/types'
 
@@ -14,6 +15,7 @@ type Raw = Record<string, unknown>
 const isObj = (v: unknown): v is Raw => typeof v === 'object' && v !== null && !Array.isArray(v)
 
 export const WHEEL_MODES: readonly WheelMode[] = ['auto', 'zoom', 'pan']
+export const THEME_PREFERENCES: readonly ThemePreference[] = ['system', 'light', 'dark']
 export const AUTO_LOCK_MINUTES: readonly AutoLockMinutes[] = [0, 1, 5, 15, 30]
 const FOCUS_DEPTHS: ReadonlyArray<Preferences['focusDepth']> = [1, 2, 'all']
 const PANEL_LIMITS = { sidebar: [200, 400], detail: [280, 640] } as const
@@ -70,5 +72,6 @@ export function sanitizePreferences(stored: unknown): Preferences {
     lastRoute: typeof route === 'string' && route.startsWith('/') ? route : d.lastRoute,
     wheelMode: oneOf(WHEEL_MODES, stored.wheelMode, d.wheelMode),
     autoLockMinutes: oneOf(AUTO_LOCK_MINUTES, stored.autoLockMinutes, d.autoLockMinutes),
+    theme: oneOf(THEME_PREFERENCES, stored.theme, d.theme),
   }
 }

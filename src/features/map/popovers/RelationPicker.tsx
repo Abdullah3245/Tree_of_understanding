@@ -46,7 +46,7 @@ export function RelationPicker({
                 )}
                 aria-hidden="true"
               >
-                {checked && <span className="size-1.5 rounded-full bg-blue-600" />}
+                {checked && <span className="size-1.5 rounded-full bg-action" />}
               </span>
               {o === CUSTOM ? MAP_TEXT.customLabel : o}
             </label>

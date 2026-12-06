@@ -185,7 +185,7 @@ function FiltersButton({ route }: { route: RouteInfo }) {
         {count > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-blue-600 px-1 text-xs leading-none font-bold text-white tabular-nums"
+            className="absolute -top-0.5 -right-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-action px-1 text-xs leading-none font-bold text-white tabular-nums"
           >
             {count}
           </span>

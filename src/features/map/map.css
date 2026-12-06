@@ -140,7 +140,7 @@
   fill: transparent;
 }
 .map-connector-knob {
-  fill: var(--color-white);
+  fill: var(--card);
   stroke: var(--color-blue-500);
   stroke-width: 1.5;
   transition:
@@ -154,8 +154,8 @@
   stroke-linecap: round;
 }
 .map-connector:hover .map-connector-knob {
-  fill: var(--color-blue-600);
-  stroke: var(--color-blue-600);
+  fill: var(--color-action);
+  stroke: var(--color-action);
 }
 .map-connector:hover .map-connector-plus {
   stroke: var(--color-white);
@@ -231,7 +231,7 @@
   font-size: calc(12px * var(--text-boost));
 }
 .map-pill-body {
-  fill: var(--color-white);
+  fill: var(--card);
   stroke: var(--color-mist-200);
   stroke-width: 1;
   transition: stroke 120ms;
@@ -264,7 +264,7 @@
   scale: var(--text-boost);
 }
 .map-bubble-card {
-  fill: var(--color-white);
+  fill: var(--card);
   stroke: var(--color-mist-300);
 }
 .map-bubble-box {
@@ -291,7 +291,7 @@
   font-size: 12px;
 }
 .map-bubble-disc {
-  fill: var(--color-blue-600);
+  fill: var(--color-action);
 }
 .map-bubble-plus {
   fill: none;

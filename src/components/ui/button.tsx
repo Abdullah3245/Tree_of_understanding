@@ -12,7 +12,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         default:
-          'bg-blue-600 text-white shadow-xs hover:bg-blue-700 active:bg-blue-800 aria-pressed:bg-navy aria-pressed:hover:bg-mist-950',
+          'bg-action text-white shadow-xs hover:bg-action-hover active:bg-action-active aria-pressed:bg-action-pressed aria-pressed:hover:bg-action-pressed-hover',
         secondary:
           'border border-mist-300 bg-surface text-ink shadow-xs hover:border-mist-400 hover:bg-mist-100 aria-pressed:border-blue-300 aria-pressed:bg-blue-100 aria-pressed:text-blue-800',
         outline:

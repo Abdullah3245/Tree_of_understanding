@@ -9,9 +9,12 @@ import { PerfProbe } from '@/lib/perf'
 import { startWorkspace } from '@/lib/persist'
 import { applyStartupLock, eraseIfRequested, startNetworkMonitor } from '@/lib/privacy'
 import { startSearch } from '@/lib/search'
+import { applyTheme, readStoredTheme } from '@/lib/theme'
 import '@/styles/index.css'
 
 startNetworkMonitor()
+// Before anything renders: the stored appearance, so a dark-mode user never sees a light flash (src/lib/theme.ts).
+applyTheme(readStoredTheme() ?? 'system')
 void (async () => {
   await eraseIfRequested()
   try {

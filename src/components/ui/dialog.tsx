@@ -32,7 +32,7 @@ const DialogOverlay = React.forwardRef<
       ref={ref}
       data-slot="dialog-overlay"
       className={cn(
-        'fixed inset-0 isolate z-(--z-dialog) bg-mist-950/40 backdrop-blur-[2px]',
+        'fixed inset-0 isolate z-(--z-dialog) bg-scrim/40 backdrop-blur-[2px]',
         'duration-180 data-open:animate-in data-open:ease-out data-open:fade-in-0 data-closed:animate-out data-closed:duration-140 data-closed:ease-in data-closed:fade-out-0',
         className,
       )}

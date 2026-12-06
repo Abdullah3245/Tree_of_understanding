@@ -56,6 +56,16 @@
   --color-blue-700: #2e5c79;
   --color-blue-800: #254961;
   --color-blue-900: #1d394a;
+  /* action: filled controls that carry white text (primary button, badges, switch, progress). Kept apart from the
+     blue ramp because the ramp flips in dark mode and white text needs the same mid blue in both themes. */
+  --color-action: #3b7193;
+  --color-action-hover: #2e5c79;
+  --color-action-active: #254961;
+  --color-action-pressed: #243c4c;
+  --color-action-pressed-hover: #152936;
+  /* scrim: the veil behind dialogs and the rail overlay; shade: soft drop shadows drawn as SVG fills. Both stay dark. */
+  --color-scrim: #152936;
+  --color-shade: #243c4c;
   --color-danger: #a43b38;
   --color-danger-soft: #ffeeec;
   --color-danger-line: #f6c3be;
@@ -99,10 +109,16 @@
   --text-5xl--line-height: 3.25rem;
   --text-display: 4.5rem; /* 72/72 Fjalla: "Hello world" only */
   --text-display--line-height: 1;
-  --shadow-xs: 0 1px 2px rgb(36 60 76 / 0.07);
-  --shadow-sm: 0 1px 2px rgb(36 60 76 / 0.06), 0 2px 6px rgb(36 60 76 / 0.07);
-  --shadow-md: 0 2px 4px rgb(36 60 76 / 0.06), 0 8px 24px rgb(36 60 76 / 0.12);
-  --shadow-lg: 0 4px 8px rgb(36 60 76 / 0.06), 0 16px 48px rgb(36 60 76 / 0.18);
+  --shadow-xs: 0 1px 2px rgb(var(--shadow-rgb) / calc(0.07 * var(--shadow-k)));
+  --shadow-sm:
+    0 1px 2px rgb(var(--shadow-rgb) / calc(0.06 * var(--shadow-k))),
+    0 2px 6px rgb(var(--shadow-rgb) / calc(0.07 * var(--shadow-k)));
+  --shadow-md:
+    0 2px 4px rgb(var(--shadow-rgb) / calc(0.06 * var(--shadow-k))),
+    0 8px 24px rgb(var(--shadow-rgb) / calc(0.12 * var(--shadow-k)));
+  --shadow-lg:
+    0 4px 8px rgb(var(--shadow-rgb) / calc(0.06 * var(--shadow-k))),
+    0 16px 48px rgb(var(--shadow-rgb) / calc(0.18 * var(--shadow-k)));
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
@@ -228,6 +244,9 @@
   --radius: 0.625rem;
   --inverse: #243c4c;
   --inverse-foreground: #f4fcfb;
+  --shadow-rgb: 36 60 76;
+  --shadow-k: 1;
+  --dots: rgb(172 188 191 / 0.55);
   --z-map-overlay: 10;
   --z-sticky: 20;
   --z-rail-overlay: 30;
@@ -241,6 +260,103 @@
   --topbar-h: 56px;
   --statusbar-h: 28px;
   --panel-w: 380px;
+}
+/* ── Dark mode (class `dark` on <html>, set by src/lib/theme.ts) ──────────────────────────────────────────────────
+   The neutral (mist) and blue ramps are mirrored: 50 becomes the darkest step and 900 the lightest, so every
+   "light background + dark text" pairing in the components reads as "dark background + light text" without
+   per-component dark: classes. White text sits on the `action` tokens, which do not flip. */
+.dark {
+  color-scheme: dark;
+  --background: #0f1d26;
+  --foreground: #e3eeee;
+  --card: #152936;
+  --card-foreground: #e3eeee;
+  --popover: #1a3140;
+  --popover-foreground: #e3eeee;
+  --primary: #3b7193;
+  --primary-foreground: #ffffff;
+  --secondary: #1a3140;
+  --secondary-foreground: #e3eeee;
+  --muted: #1a3140;
+  --muted-foreground: #a3b7c0;
+  --accent: #1d3d54;
+  --accent-foreground: #e3eeee;
+  --destructive: #f0928c;
+  --border: #2a4555;
+  --input: #6a8697;
+  --ring: #7fb3d6;
+  --inverse: #e3eeee;
+  --inverse-foreground: #0f1d26;
+  --shadow-rgb: 0 0 0;
+  --shadow-k: 3;
+  --dots: rgb(106 134 151 / 0.4);
+
+  --color-mint: #0f1d26;
+  --color-navy: #e3eeee;
+  --color-silver: #3d5a6b;
+  --color-slate: #8aa1aa;
+  --color-blue: #73a7ca;
+
+  --color-mist-50: #0f1d26;
+  --color-mist-100: #152936;
+  --color-mist-200: #1d3443;
+  --color-mist-300: #2a4555;
+  --color-mist-400: #3d5a6b;
+  --color-mist-500: #5b7789;
+  --color-mist-600: #8aa1ae;
+  --color-mist-700: #a8bbc4;
+  --color-mist-800: #c6d4d8;
+  --color-mist-900: #e3eeee;
+  --color-mist-950: #f4fcfb;
+
+  --color-blue-50: #14293a;
+  --color-blue-100: #1a3449;
+  --color-blue-200: #21435c;
+  --color-blue-300: #2d5a78;
+  --color-blue-400: #41779c;
+  --color-blue-500: #5f96bb;
+  --color-blue-600: #8bbbdc;
+  --color-blue-700: #a9cfea;
+  --color-blue-800: #c6e1f4;
+  --color-blue-900: #e3f1fb;
+
+  --color-action: #3b7193;
+  --color-action-hover: #4a82a7;
+  --color-action-active: #2e5c79;
+  --color-action-pressed: #1f4d6b;
+  --color-action-pressed-hover: #295c7e;
+  --color-scrim: #000000;
+  --color-shade: #000000;
+
+  --color-danger: #f0928c;
+  --color-danger-soft: #3a1f22;
+  --color-danger-line: #6e3434;
+  --color-success: #7fcca9;
+  --color-success-soft: #15302a;
+  --color-success-line: #2f5e4c;
+  --color-warning: #e3b778;
+  --color-warning-soft: #33261a;
+  --color-warning-line: #66502f;
+  --color-kind-pdf: #8bbbdc;
+  --color-kind-pdf-soft: #1a3449;
+  --color-kind-markdown: #86cfaa;
+  --color-kind-markdown-soft: #16302a;
+  --color-kind-pptx: #e0b27c;
+  --color-kind-pptx-soft: #33271a;
+  --color-kind-docx: #b6b4e8;
+  --color-kind-docx-soft: #25243f;
+  --color-kind-image: #e3a9cf;
+  --color-kind-image-soft: #33202d;
+  --color-kind-text: #a8bbc4;
+  --color-kind-text-soft: #1d3443;
+}
+/* For the one restyle in which the theme flips (theme.ts) nothing eases: without this, text and borders with
+   `transition-colors` would fade through greys for 150 ms behind backgrounds that have already changed. */
+.theme-switching,
+.theme-switching *,
+.theme-switching *::before,
+.theme-switching *::after {
+  transition: none !important;
 }
 @layer base {
   * {
@@ -291,7 +407,7 @@
 }
 @utility paper-dots {
   background-color: var(--background);
-  background-image: radial-gradient(circle, rgb(172 188 191 / 0.55) 1px, transparent 1.5px);
+  background-image: radial-gradient(circle, var(--dots) 1px, transparent 1.5px);
   background-size: 20px 20px;
 }
 @utility scroll-thin {

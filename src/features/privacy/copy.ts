@@ -239,6 +239,21 @@ export const SETTINGS_COPY = {
     },
     saved: 'Name saved.',
   },
+  appearance: {
+    nav: 'Appearance',
+    heading: 'Appearance',
+    lede: 'Light or dark. Saved in this browser only.',
+    label: 'Theme',
+    light: 'Light',
+    dark: 'Dark',
+    system: 'Match system',
+    systemHint: (resolved: 'light' | 'dark') => `Following your computer's setting: ${resolved} right now.`,
+    fixedHint: 'The app stays in this theme whatever your computer is set to.',
+    /** The one-click switch in the sidebar and the command palette ("Match system" stays here in Settings). */
+    darkMode: 'Dark mode',
+    toDark: 'Switch to dark mode',
+    toLight: 'Switch to light mode',
+  },
   workspace: {
     nav: 'Folder',
     heading: 'Folder',

@@ -244,7 +244,7 @@ function SidebarOverlay({ width, onClose }: { width: number; onClose(): void }) 
     <>
       <div
         aria-hidden="true"
-        className="fixed inset-0 z-(--z-rail-overlay) bg-mist-950/20"
+        className="fixed inset-0 z-(--z-rail-overlay) bg-scrim/20"
         onPointerDown={onClose}
         data-slot="sidebar-backdrop"
       />

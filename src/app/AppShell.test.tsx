@@ -2,10 +2,12 @@ import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MotionGlobalConfig } from 'motion/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
-import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { AppShell } from '@/app/AppShell'
 import { useShellStore } from '@/app/shellStore'
+import { ThemeSync } from '@/app/ThemeSync'
 import { hydrateStarter, press, setViewport, store } from '@/app/testing'
+import { applyTheme } from '@/lib/theme'
 
 // The shell's neighbours are tested in their own areas; here they are stand-ins so the layout is what is measured.
 vi.mock('@/features/search', () => ({ CommandPalette: () => null }))
@@ -246,5 +248,37 @@ describe('AppShell sidebar', () => {
     await user.keyboard('{End}')
     expect(store().prefs.panelSizes.sidebar).toBe(320)
     expect(handle).toHaveAttribute('aria-valuenow', '320')
+  })
+})
+
+describe('AppShell light / dark switch', () => {
+  afterEach(() => {
+    applyTheme('light')
+  })
+
+  const withTheme = (at: string) => (
+    <>
+      <ThemeSync />
+      {shellTree(at)}
+    </>
+  )
+
+  it('flips the theme from the full sidebar row and from the rail button', async () => {
+    const user = userEvent.setup()
+    const { rerender } = render(withTheme('/'))
+    const toggle = screen.getByRole('switch', { name: 'Dark mode' })
+    expect(toggle).toHaveAttribute('aria-checked', 'false')
+    await user.click(screen.getByText('Dark mode')) // the whole row labels the switch
+    expect(store().prefs.theme).toBe('dark')
+    expect(document.documentElement).toHaveClass('dark')
+    expect(toggle).toHaveAttribute('aria-checked', 'true')
+
+    setViewport(false)
+    rerender(withTheme('/'))
+    expect(screen.queryByRole('switch', { name: 'Dark mode' })).toBeNull()
+    await user.click(screen.getByRole('button', { name: 'Switch to light mode' }))
+    expect(store().prefs.theme).toBe('light')
+    expect(document.documentElement).not.toHaveClass('dark')
+    expect(screen.getByRole('button', { name: 'Switch to dark mode' })).toBeInTheDocument()
   })
 })

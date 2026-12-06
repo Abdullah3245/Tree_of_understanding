@@ -17,7 +17,7 @@ export const Switch = React.forwardRef<
       className={cn(
         'peer relative inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-full border transition-colors disabled:cursor-not-allowed disabled:opacity-45',
         'data-[state=unchecked]:border-input data-[state=unchecked]:bg-surface data-[state=unchecked]:hover:bg-mist-100',
-        'data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 data-[state=checked]:hover:border-blue-700 data-[state=checked]:hover:bg-blue-700',
+        'data-[state=checked]:border-action data-[state=checked]:bg-action data-[state=checked]:hover:border-action-hover data-[state=checked]:hover:bg-action-hover',
         'forced-colors:border-[CanvasText]! forced-colors:bg-[Canvas]! forced-colors:forced-color-adjust-none forced-colors:data-[state=checked]:border-[Highlight]! forced-colors:data-[state=checked]:bg-[Highlight]!',
         className,
       )}

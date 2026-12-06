@@ -96,7 +96,7 @@ export function HelpDialog({ open, onOpenChange }: ShellDialogProps) {
             className="h-1 flex-1 overflow-hidden rounded-full bg-mist-200"
           >
             <div
-              className="h-full rounded-full bg-blue-600 transition-[width] duration-240 ease-out"
+              className="h-full rounded-full bg-action transition-[width] duration-240 ease-out"
               style={{ width: `${(done / HELP_STEPS.length) * 100}%` }}
             />
           </div>

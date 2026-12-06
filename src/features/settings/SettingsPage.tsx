@@ -10,6 +10,7 @@ import {
   LockKeyhole,
   Share2,
   ShieldCheck,
+  SunMoon,
   type LucideIcon,
 } from 'lucide-react'
 import { Link, useParams } from 'react-router'
@@ -21,6 +22,7 @@ import { NETWORK_COPY, SETTINGS_COPY } from '@/features/privacy/copy'
 import { DemoSettings } from '@/features/privacy/DemoSettings'
 import { LockSettings } from '@/features/privacy/LockSettings'
 import { NetworkPanel } from '@/features/privacy/NetworkPanel'
+import { AppearanceSettings } from '@/features/settings/AppearanceSettings'
 import { DataSettings } from '@/features/settings/DataSettings'
 import { KeyboardSettings } from '@/features/settings/KeyboardSettings'
 import { ProfileSettings } from '@/features/settings/ProfileSettings'
@@ -34,6 +36,7 @@ import {
 } from '@/features/settings/sections'
 
 const ICON: Record<Exclude<SettingsSection, 'profile'>, LucideIcon> = {
+  appearance: SunMoon,
   workspace: FolderOpen,
   demo: ShieldCheck,
   lock: LockKeyhole,
@@ -57,6 +60,7 @@ const SPY_LINE_PX = 140
 
 const BODY: Record<SettingsSection, () => ReactNode> = {
   profile: () => <ProfileSettings />,
+  appearance: () => <AppearanceSettings />,
   workspace: () => <WorkspaceSettings />,
   demo: () => <DemoSettings />,
   lock: () => <LockSettings />,
@@ -169,7 +173,7 @@ export function SettingsPage() {
                         aria-hidden="true"
                         className={cn(
                           'grid size-4 shrink-0 place-items-center rounded-full font-display text-xs leading-none',
-                          current ? 'bg-blue-600 text-white' : 'bg-mist-300 text-mist-900',
+                          current ? 'bg-action text-white' : 'bg-mist-300 text-mist-900',
                         )}
                       >
                         {initial}

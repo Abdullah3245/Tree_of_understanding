@@ -104,7 +104,7 @@ export const FileRow = React.forwardRef<HTMLButtonElement, FileRowProps>(functio
       </button>
       {isNew && (
         <span
-          className="shrink-0 animate-content-in rounded-sm bg-blue-600 px-1.5 py-0.5 text-xs leading-4 font-bold text-white"
+          className="shrink-0 animate-content-in rounded-sm bg-action px-1.5 py-0.5 text-xs leading-4 font-bold text-white"
           style={{ animationDelay: '120ms' }}
         >
           New

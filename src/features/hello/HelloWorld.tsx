@@ -7,6 +7,7 @@ import { Link } from 'react-router'
 import { BrandMark } from '@/components/ui/brand-mark'
 import { Button } from '@/components/ui/button'
 import { enter } from '@/lib/motion'
+import { useLightTheme } from '@/lib/theme'
 
 const TARGET_VIEWPORT = { width: 1280, height: 800 } as const
 const BUILD_MODE_LABEL = import.meta.env.MODE === 'production' ? 'production build' : 'dev server'
@@ -24,6 +25,7 @@ function useViewport(): { width: number; height: number } {
 }
 
 export function HelloWorld() {
+  useLightTheme() // R1/R2 evidence shows the exact brand colours, so these pages never switch to dark
   const { width, height } = useViewport()
   const fits = width >= TARGET_VIEWPORT.width && height >= TARGET_VIEWPORT.height
 

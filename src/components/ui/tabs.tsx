@@ -36,7 +36,7 @@ const TRIGGER: Record<TabsVariant, string> = {
   segmented:
     'h-8 gap-1.5 rounded-sm px-3 text-mist-800 hover:text-ink data-[state=active]:bg-surface data-[state=active]:font-bold data-[state=active]:text-ink data-[state=active]:shadow-xs ' +
     ACTIVE_FORCED,
-  line: 'relative h-10 gap-1.5 px-0.5 text-ink-muted after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors hover:text-ink data-[state=active]:font-bold data-[state=active]:text-ink data-[state=active]:after:bg-blue-600 forced-colors:after:forced-color-adjust-none forced-colors:data-[state=active]:after:bg-[Highlight]!',
+  line: 'relative h-10 gap-1.5 px-0.5 text-ink-muted after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-transparent after:transition-colors hover:text-ink data-[state=active]:font-bold data-[state=active]:text-ink data-[state=active]:after:bg-action forced-colors:after:forced-color-adjust-none forced-colors:data-[state=active]:after:bg-[Highlight]!',
   vertical:
     'h-9 w-full justify-start gap-2.5 rounded-md px-3 text-ink hover:bg-mist-200/70 data-[state=active]:bg-surface data-[state=active]:font-bold data-[state=active]:shadow-xs ' +
     ACTIVE_FORCED,

@@ -12,6 +12,7 @@ import { useFontStatus, type FontStatus } from '@/lib/fonts'
 import { cn } from '@/lib/utils'
 import { BrandSwatches, Ramps, TextPairsTable } from './ColorSwatches'
 import { ComponentMatrix, LiveComponents, NodeStateStrip } from './ComponentMatrix'
+import { useLightTheme } from '@/lib/theme'
 
 const SECTIONS = [
   { id: 'colour', label: 'Colour' },
@@ -285,6 +286,7 @@ function IconSection() {
 }
 
 export function HelloStyles() {
+  useLightTheme() // R1/R2 evidence shows the exact brand colours, so these pages never switch to dark
   useEffect(() => {
     const previous = document.title
     document.title = 'Hello styles · Tree of Understanding'

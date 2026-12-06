@@ -72,7 +72,7 @@ interface Look {
 
 const LOOK: Record<ConceptNodeState, Look> = {
   default: {
-    body: 'fill-white stroke-mist-300',
+    body: 'fill-surface stroke-mist-300',
     strokeWidth: 1,
     title: 'fill-navy',
     titleWeight: 700,
@@ -81,7 +81,7 @@ const LOOK: Record<ConceptNodeState, Look> = {
     shadow: 'rest',
   },
   hover: {
-    body: 'fill-white stroke-blue-500',
+    body: 'fill-surface stroke-blue-500',
     strokeWidth: 1.5,
     title: 'fill-navy',
     titleWeight: 700,
@@ -90,7 +90,7 @@ const LOOK: Record<ConceptNodeState, Look> = {
     shadow: 'rest',
   },
   focus: {
-    body: 'fill-white stroke-mist-300',
+    body: 'fill-surface stroke-mist-300',
     strokeWidth: 1,
     title: 'fill-navy',
     titleWeight: 700,
@@ -118,7 +118,7 @@ const LOOK: Record<ConceptNodeState, Look> = {
     shadow: null,
   },
   target: {
-    body: 'fill-white stroke-blue-500',
+    body: 'fill-surface stroke-blue-500',
     strokeWidth: 1.5,
     dash: '4 3',
     title: 'fill-navy',
@@ -147,7 +147,7 @@ const LOOK: Record<ConceptNodeState, Look> = {
     shadow: 'rest',
   },
   dragging: {
-    body: 'fill-white stroke-blue-500',
+    body: 'fill-surface stroke-blue-500',
     strokeWidth: 1.5,
     title: 'fill-navy',
     titleWeight: 700,
@@ -156,7 +156,7 @@ const LOOK: Record<ConceptNodeState, Look> = {
     shadow: 'lifted',
   },
   disabled: {
-    body: 'fill-white stroke-mist-300',
+    body: 'fill-surface stroke-mist-300',
     strokeWidth: 1,
     title: 'fill-navy',
     titleWeight: 700,
@@ -237,7 +237,7 @@ export const ConceptNodeShape = React.memo(
             width={w}
             height={NODE_H}
             rx={NODE_R}
-            className={look.shadow === 'lifted' ? 'fill-navy/12' : 'fill-navy/6'}
+            className={look.shadow === 'lifted' ? 'fill-shade/12' : 'fill-shade/6'}
             aria-hidden="true"
           />
         )}
@@ -294,7 +294,7 @@ export const ConceptNodeShape = React.memo(
               style={{ animationDelay: 'var(--badge-delay, 0ms)' }}
               data-node-badge=""
             >
-              <circle r={10} className="fill-blue-600" />
+              <circle r={10} className="fill-action" />
               <path
                 d="M-4.5 0H4.5M0 -4.5V4.5"
                 className="stroke-white"

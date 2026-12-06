@@ -208,7 +208,9 @@ export interface Preferences {
   wheelMode: WheelMode // D11: 'auto' = plain wheel / two-finger scroll pans, Ctrl/⌘ + wheel and pinch zoom, line deltas zoom
   autoLockMinutes: AutoLockMinutes // 0 = never; only acts while a passcode is set (plan 50)
   sampleBannerDismissed: boolean // the "You're exploring a sample workspace" banner on Home (plan 60 §5)
+  theme: ThemePreference // appearance; 'system' follows the OS light/dark setting (src/lib/theme.ts)
 }
+export type ThemePreference = 'system' | 'light' | 'dark'
 export type WheelMode = 'auto' | 'zoom' | 'pan'
 export type AutoLockMinutes = 0 | 1 | 5 | 15 | 30
 export interface RecentEntry {
@@ -240,5 +242,6 @@ export const DEFAULT_PREFERENCES: Preferences = {
   wheelMode: 'auto',
   autoLockMinutes: 5,
   sampleBannerDismissed: false,
+  theme: 'system',
 }
 export const EMPTY_LOCAL: WorkspaceLocal = { recent: [], viewports: {}, expanded: {} }

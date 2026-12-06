@@ -33,14 +33,14 @@ export const Progress = React.forwardRef<HTMLDivElement, ProgressProps>(function
     >
       {determinate ? (
         <div
-          className="h-full rounded-full bg-blue-600 transition-[width] duration-240 ease-out"
+          className="h-full rounded-full bg-action transition-[width] duration-240 ease-out"
           style={{ width: `${pct}%` }}
         />
       ) : reduced ? (
-        <div className="absolute inset-y-0 left-0 w-[30%] rounded-full bg-blue-600" />
+        <div className="absolute inset-y-0 left-0 w-[30%] rounded-full bg-action" />
       ) : (
         <motion.div
-          className="absolute inset-y-0 left-0 w-[30%] rounded-full bg-blue-600"
+          className="absolute inset-y-0 left-0 w-[30%] rounded-full bg-action"
           initial={{ x: '-100%' }}
           animate={{ x: '340%' }}
           transition={{ duration: 1.2, ease: [0.65, 0, 0.35, 1], repeat: Infinity }}

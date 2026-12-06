@@ -1,5 +1,6 @@
-// src/app/Sidebar.tsx — plan 60 §5 sidebar: brand, workspace nav (Home, maps, Library), Demo mode card and the profile
-// menu. Two renderings share every item: `full` (224–320 px, resizable) and `rail` (64 px icons with tooltips).
+// src/app/Sidebar.tsx — plan 60 §5 sidebar: brand, workspace nav (Home, maps, Library), Demo mode card, the light /
+// dark switch and the profile menu. Two renderings share every item: `full` (224–320 px, resizable) and `rail` (64 px
+// icons with tooltips).
 import * as React from 'react'
 import {
   ChevronsUpDown,
@@ -9,6 +10,7 @@ import {
   FolderOpen,
   House,
   LockKeyhole,
+  Moon,
   PanelLeft,
   PanelLeftClose,
   Plus,
@@ -16,6 +18,7 @@ import {
   Shield,
   ShieldCheck,
   Star,
+  Sun,
   Unlink,
   type LucideIcon,
 } from 'lucide-react'
@@ -32,6 +35,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import { iconByName } from '@/components/ui/icons'
+import { Switch } from '@/components/ui/switch'
 import { WithTooltip } from '@/components/ui/tooltip'
 import { LOCK_SHORTCUT, PrivacyCard, lockNow, useLockAvailable } from '@/features/privacy'
 import { SETTINGS_COPY } from '@/features/privacy/copy'
@@ -43,6 +47,7 @@ import { workspace } from '@/lib/persist'
 import { identityOf } from '@/lib/privacy'
 import { selectView, useAppStore } from '@/lib/store'
 import { useMaps, useView } from '@/lib/store/hooks'
+import { useResolvedTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
 import { useShallow } from 'zustand/react/shallow'
 
@@ -199,7 +204,7 @@ function NavItem({ to, end, icon: Icon, label, count, countLabel, starred, rail 
         </>
       )}
       {rail && starred && (
-        <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-blue-600" />
+        <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-action" />
       )}
     </NavLink>
   )
@@ -339,7 +344,7 @@ function WorkspaceNav({ rail }: { rail: boolean }) {
   )
 }
 
-/* ── footer: Demo mode + profile ── */
+/* ── footer: Demo mode, light / dark, profile ── */
 function SidebarFooter({ rail }: { rail: boolean }) {
   const demo = useAppStore((s) => s.prefs.demoMode)
   const navigate = useNavigate()
@@ -360,6 +365,7 @@ function SidebarFooter({ rail }: { rail: boolean }) {
             <DemoIcon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
           </button>
         </WithTooltip>
+        <ThemeButton />
         <ProfileMenu rail />
       </div>
     )
@@ -368,8 +374,48 @@ function SidebarFooter({ rail }: { rail: boolean }) {
     <div className="flex shrink-0 flex-col gap-2 border-t border-line p-3">
       {/* The privacy area's card: its switch asks for the passcode before Demo mode turns off (plan 50 §1). */}
       <PrivacyCard />
+      <ThemeSwitch />
       <ProfileMenu rail={false} />
     </div>
+  )
+}
+
+/* Light / dark in one click. The switch shows the theme on screen, so with "Match system" it starts from the OS
+ * setting and the first click makes the choice explicit; Settings › Appearance offers "Match system" again. */
+const THEME_COPY = SETTINGS_COPY.appearance
+const setDark = (dark: boolean) => useAppStore.getState().setPrefs({ theme: dark ? 'dark' : 'light' })
+
+function ThemeSwitch() {
+  const dark = useResolvedTheme() === 'dark'
+  return (
+    // The whole row labels the switch: a click anywhere on it flips the theme.
+    <label className="flex h-9 cursor-pointer items-center gap-2.5 rounded-md px-2.5 text-sm text-ink transition-colors hover:bg-mist-200">
+      <Moon
+        className={cn('size-[18px] shrink-0', dark ? 'text-blue-600' : 'text-mist-600')}
+        strokeWidth={1.75}
+        aria-hidden="true"
+      />
+      <span className="min-w-0 flex-1 truncate">{THEME_COPY.darkMode}</span>
+      <Switch checked={dark} onCheckedChange={setDark} aria-label={THEME_COPY.darkMode} />
+    </label>
+  )
+}
+
+function ThemeButton() {
+  const dark = useResolvedTheme() === 'dark'
+  const label = dark ? THEME_COPY.toLight : THEME_COPY.toDark
+  const Icon = dark ? Sun : Moon
+  return (
+    <WithTooltip label={label} side="right">
+      <button
+        type="button"
+        onClick={() => setDark(!dark)}
+        aria-label={label}
+        className="inline-flex size-10 cursor-pointer items-center justify-center rounded-md text-mist-600 transition-colors hover:bg-mist-200 hover:text-ink"
+      >
+        <Icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
+      </button>
+    </WithTooltip>
   )
 }
 
@@ -527,7 +573,7 @@ function ResizeHandle({
     >
       <span
         aria-hidden="true"
-        className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover/resize:bg-blue-300 group-focus-visible/resize:bg-blue-600 group-data-dragging/resize:bg-blue-500"
+        className="absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-transparent transition-colors group-hover/resize:bg-blue-300 group-focus-visible/resize:bg-action group-data-dragging/resize:bg-blue-500"
       />
     </div>
   )

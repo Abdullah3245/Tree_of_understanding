@@ -61,7 +61,7 @@ export const MapThumbnail = memo(function MapThumbnail({ mapId, className }: Map
             width={b.w}
             height={b.h}
             rx={b.h / 2}
-            className={b.root ? 'fill-blue-500 stroke-blue-500' : 'fill-white stroke-mist-300'}
+            className={b.root ? 'fill-blue-500 stroke-blue-500' : 'fill-surface stroke-mist-300'}
             strokeWidth={1}
             vectorEffect="non-scaling-stroke"
           />

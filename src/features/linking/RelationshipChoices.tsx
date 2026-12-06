@@ -70,7 +70,7 @@ export const RelationshipChoices = forwardRef<HTMLInputElement, RelationshipChoi
                 >
                   <span
                     className={cn(
-                      'size-1.5 rounded-full bg-blue-600 transition-transform duration-150 ease-out',
+                      'size-1.5 rounded-full bg-action transition-transform duration-150 ease-out',
                       checked ? 'scale-100' : 'scale-0',
                     )}
                   />
